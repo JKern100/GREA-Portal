@@ -108,7 +108,15 @@ Nothing else in v1. No categories, no attachments, no formatting.
 | Read | Every signed-in user, all offices. That is the purpose |
 | Add | Every signed-in user |
 | Edit / delete own note | The author |
-| Delete any note; Move notes | Superadmin |
+| Move own note to another company | The author |
+| Delete or move any note; move all of a company's notes | Superadmin |
+
+**Moving a note.** Each note has a Move action beside Edit and Delete: pick
+the correct company from a search box (loaded companies and note-only
+companies) and the note moves there, keeping its author and original date.
+This fixes a note filed under the wrong company. The company-level **Move
+notes…** (superadmin) moves every note at once, for a company split under two
+names.
 
 A superadmin who is impersonating someone cannot add notes (it would sign the
 note with the wrong name).
