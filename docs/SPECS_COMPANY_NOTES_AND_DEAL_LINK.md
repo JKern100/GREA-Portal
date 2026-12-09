@@ -1,6 +1,11 @@
 # Company notes and contact ↔ listing link
 
-*Status: **IN PROGRESS on branch `company-notes`** (not on `main`) · written 2026-12-09 · Owner: Jeff*
+*Status: **BUILT on branch `company-notes`, not merged.** Awaiting Jeff's testing on the Vercel preview and Tiffany's sign-off · written 2026-12-09 · Owner: Jeff*
+
+> **To try it:** apply `supabase/migrations/0026_company_notes.sql` in the
+> Supabase SQL editor (it only adds an empty table), then open the branch's
+> Vercel preview. Without the table the notes sections stay hidden and the
+> pipeline link still works.
 
 Replaces `SPECS_DEAL_NOTES_AND_CONTACT_LINK.md`, which put notes on pipeline
 deals. A call with Cory Sams on 2026-12-09 (she, Vic and Ken Weller are the
@@ -182,6 +187,23 @@ contacts.
 - "Not touched in 30 days" views and monthly-touch reporting per team.
 - Notes on deals; attachments; edit history; private notes; email alerts.
 - Company alias list (v1 has Move notes instead).
+
+## What was built (2026-12-09)
+
+| Piece | Where |
+|---|---|
+| Company key | `src/lib/companies/companyKey.ts` |
+| Two-way contact ↔ deal matching | `src/lib/deals/contactMatch.ts` |
+| Tests (24) | `node scripts/test_company_matching.js` |
+| Migration + local rehearsal (8 checks) | `supabase/migrations/0026_company_notes.sql`, `supabase/local/tests/0026_company_notes_test.sql` |
+| Routes: add, edit, move, delete, move all | `src/app/api/company-notes/**`, helpers in `src/lib/companies/notesServer.ts` |
+| Notes panel, summary, pipeline links, new-note modal | `src/components/contacts/CompanyNotes.tsx` |
+| Contacts page wiring, "With notes", note-only companies, `?q=&group=` links | `src/components/contacts/ContactsView.tsx`, `src/app/(app)/contacts/page.tsx` |
+| Known contacts on a deal, "View notes" link, `?deal=` links | `src/components/pipeline/DealDetailModal.tsx`, `PipelineView.tsx`, `src/app/(app)/pipeline/page.tsx` |
+| Help text | `src/components/PageHelp.tsx` |
+
+Not verified in a browser against real data: this environment has no access
+to the Supabase project. Typecheck, lint, production build and all tests pass.
 
 ## Build order on the branch
 

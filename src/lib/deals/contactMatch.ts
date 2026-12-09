@@ -1,23 +1,21 @@
 /**
- * Deal ↔ contact association, derived at read time.
+ * Contact ↔ pipeline-deal association, derived at read time.
  *
- * PREPARED, NOT YET WIRED IN. Nothing imports this module. See
- * docs/SPECS_DEAL_NOTES_AND_CONTACT_LINK.md, Part C. Do not connect it to any
- * page until that project is approved.
+ * See docs/SPECS_COMPANY_NOTES_AND_DEAL_LINK.md, Part 2.
  *
- * Nothing is stored: associations are recomputed from whatever is currently
- * loaded, so they survive every upload with no matching step for offices.
+ * Nothing is stored: links are recomputed from whatever is currently loaded,
+ * so they survive every upload with no matching step for offices.
  *
- * A contact is associated with a deal when, after normalisation, one of:
- *   - the deal's seller or buyer equals the contact's company   ("company")
- *   - the deal's seller or buyer equals the contact's name      ("person")
- *   - the contact's Listing equals the deal's name or address   ("listing")
+ * A contact and a deal are linked when one of these holds:
+ *   - the deal's seller or buyer is the contact's company   (same company key)
+ *   - the deal's seller or buyer is the contact's name      (exact, normalised)
+ *   - the contact's Listing is the deal's name or address   (exact, normalised)
  *
- * Exact match only, on purpose. A false "known contact" badge on a deal is
+ * Exact matching only, on purpose. A false "known contact" on a deal is
  * worse than a missed one.
  */
 
-import { normKeyPart } from "./dealKey";
+import { companyKey, matchable } from "@/lib/companies/companyKey";
 
 export interface MatchableContact {
   id: string;
@@ -29,6 +27,7 @@ export interface MatchableContact {
 }
 
 export interface MatchableDeal {
+  id?: string;
   deal_name: string;
   property_address: string | null;
   seller_name: string | null;
@@ -42,55 +41,25 @@ export type MatchSignal =
   | "buyer_person"
   | "listing";
 
-export interface DealContactMatch<C extends MatchableContact = MatchableContact> {
-  contact: C;
-  signals: MatchSignal[];
-}
-
 export interface Viewer {
   officeId: string | null;
   isSuperadmin: boolean;
 }
 
-/**
- * Values that mean "nothing here". Without this list every deal whose seller
- * is "Individual" would match every contact filed under "Individual" — PHL
- * uses exactly that for contacts with no company.
- */
-const PLACEHOLDERS = new Set(
-  [
-    "individual",
-    "individuals",
-    "no value",
-    "none",
-    "n/a",
-    "na",
-    "tbd",
-    "tba",
-    "unknown",
-    "private",
-    "private owner",
-    "private seller",
-    "private buyer",
-    "confidential",
-    "undisclosed",
-    "owner",
-    "seller",
-    "buyer",
-    "various",
-    "multiple",
-    "other"
-  ].map((s) => normKeyPart(s))
-);
+function push<T>(map: Map<string, T[]>, key: string | null, value: T) {
+  if (!key) return;
+  const list = map.get(key);
+  if (list) list.push(value);
+  else map.set(key, [value]);
+}
 
-const MIN_LENGTH = 3;
+// ---------------------------------------------------------------------------
+// Deal -> contacts ("Known contacts" on a deal)
+// ---------------------------------------------------------------------------
 
-/** Normalised form usable for matching, or null if it carries no identity. */
-export function matchable(value: string | null | undefined): string | null {
-  const n = normKeyPart(value);
-  if (n.length < MIN_LENGTH) return null;
-  if (PLACEHOLDERS.has(n)) return null;
-  return n;
+export interface DealContactMatch<C extends MatchableContact = MatchableContact> {
+  contact: C;
+  signals: MatchSignal[];
 }
 
 export interface ContactIndex<C extends MatchableContact = MatchableContact> {
@@ -99,18 +68,11 @@ export interface ContactIndex<C extends MatchableContact = MatchableContact> {
   byListing: Map<string, C[]>;
 }
 
-function push<C>(map: Map<string, C[]>, key: string | null, c: C) {
-  if (!key) return;
-  const list = map.get(key);
-  if (list) list.push(c);
-  else map.set(key, [c]);
-}
-
 /** Build once per page load; every deal lookup is then constant time. */
 export function buildContactIndex<C extends MatchableContact>(contacts: C[]): ContactIndex<C> {
   const index: ContactIndex<C> = { byCompany: new Map(), byPerson: new Map(), byListing: new Map() };
   for (const c of contacts) {
-    push(index.byCompany, matchable(c.account_name), c);
+    push(index.byCompany, companyKey(c.account_name), c);
     push(index.byPerson, matchable(c.contact_name), c);
     push(index.byListing, matchable(c.listing), c);
   }
@@ -118,8 +80,8 @@ export function buildContactIndex<C extends MatchableContact>(contacts: C[]): Co
 }
 
 /**
- * Contacts associated with one deal, de-duplicated, each with every signal
- * that matched.
+ * Contacts linked to one deal, de-duplicated, each with every signal that
+ * matched.
  *
  * `viewer` is a second line of defence, not the primary control: the database
  * already hides other offices' confidential contacts. Filtering again here
@@ -144,16 +106,15 @@ export function matchDealContacts<C extends MatchableContact>(
     }
   };
 
+  const sellerCo = companyKey(deal.seller_name);
+  const buyerCo = companyKey(deal.buyer_name);
+  if (sellerCo) add(index.byCompany.get(sellerCo), "seller_company");
+  if (buyerCo) add(index.byCompany.get(buyerCo), "buyer_company");
+
   const seller = matchable(deal.seller_name);
   const buyer = matchable(deal.buyer_name);
-  if (seller) {
-    add(index.byCompany.get(seller), "seller_company");
-    add(index.byPerson.get(seller), "seller_person");
-  }
-  if (buyer) {
-    add(index.byCompany.get(buyer), "buyer_company");
-    add(index.byPerson.get(buyer), "buyer_person");
-  }
+  if (seller) add(index.byPerson.get(seller), "seller_person");
+  if (buyer) add(index.byPerson.get(buyer), "buyer_person");
 
   const name = matchable(deal.deal_name);
   const address = matchable(deal.property_address);
@@ -163,7 +124,94 @@ export function matchDealContacts<C extends MatchableContact>(
   return [...found.values()];
 }
 
-/** True when a set of deals carries no seller or buyer at all. */
-export function lacksParties(deals: MatchableDeal[]): boolean {
-  return deals.length > 0 && deals.every((d) => !matchable(d.seller_name) && !matchable(d.buyer_name));
+/** True when a deal has neither a usable seller nor a usable buyer. */
+export function dealLacksParties(deal: MatchableDeal): boolean {
+  return !matchable(deal.seller_name) && !matchable(deal.buyer_name);
+}
+
+// ---------------------------------------------------------------------------
+// Contacts -> deals ("In the pipeline" on a company or contact card)
+// ---------------------------------------------------------------------------
+
+export interface DealLink<D extends MatchableDeal = MatchableDeal> {
+  deal: D;
+  signals: MatchSignal[];
+}
+
+export interface DealIndex<D extends MatchableDeal = MatchableDeal> {
+  bySellerCompany: Map<string, D[]>;
+  byBuyerCompany: Map<string, D[]>;
+  bySellerPerson: Map<string, D[]>;
+  byBuyerPerson: Map<string, D[]>;
+  byListing: Map<string, D[]>;
+}
+
+export function buildDealIndex<D extends MatchableDeal>(deals: D[]): DealIndex<D> {
+  const index: DealIndex<D> = {
+    bySellerCompany: new Map(),
+    byBuyerCompany: new Map(),
+    bySellerPerson: new Map(),
+    byBuyerPerson: new Map(),
+    byListing: new Map()
+  };
+  for (const d of deals) {
+    push(index.bySellerCompany, companyKey(d.seller_name), d);
+    push(index.byBuyerCompany, companyKey(d.buyer_name), d);
+    push(index.bySellerPerson, matchable(d.seller_name), d);
+    push(index.byBuyerPerson, matchable(d.buyer_name), d);
+    const name = matchable(d.deal_name);
+    const address = matchable(d.property_address);
+    push(index.byListing, name, d);
+    if (address && address !== name) push(index.byListing, address, d);
+  }
+  return index;
+}
+
+export interface CardIdentity {
+  /** Company names on the card (a loosely grouped card can hold variants). */
+  companyNames: Array<string | null | undefined>;
+  /** Contact people on the card. */
+  contactNames: Array<string | null | undefined>;
+  /** Listing values on the card's contacts. */
+  listings: Array<string | null | undefined>;
+}
+
+/** Deals linked to a company/contact card, de-duplicated. */
+export function matchCardDeals<D extends MatchableDeal>(card: CardIdentity, index: DealIndex<D>): DealLink<D>[] {
+  const found = new Map<D, DealLink<D>>();
+  const add = (list: D[] | undefined, signal: MatchSignal) => {
+    for (const d of list ?? []) {
+      const existing = found.get(d);
+      if (existing) {
+        if (!existing.signals.includes(signal)) existing.signals.push(signal);
+      } else {
+        found.set(d, { deal: d, signals: [signal] });
+      }
+    }
+  };
+
+  for (const key of new Set(card.companyNames.map((n) => companyKey(n)).filter(Boolean) as string[])) {
+    add(index.bySellerCompany.get(key), "seller_company");
+    add(index.byBuyerCompany.get(key), "buyer_company");
+  }
+  for (const key of new Set(card.contactNames.map((n) => matchable(n)).filter(Boolean) as string[])) {
+    add(index.bySellerPerson.get(key), "seller_person");
+    add(index.byBuyerPerson.get(key), "buyer_person");
+  }
+  for (const key of new Set(card.listings.map((n) => matchable(n)).filter(Boolean) as string[])) {
+    add(index.byListing.get(key), "listing");
+  }
+  return [...found.values()];
+}
+
+/** Short human description of why a link exists. */
+export function describeSignals(signals: MatchSignal[]): string {
+  const parts: string[] = [];
+  if (signals.includes("seller_company") || signals.includes("seller_person")) parts.push("seller");
+  if (signals.includes("buyer_company") || signals.includes("buyer_person")) parts.push("buyer");
+  if (parts.length === 0 && signals.includes("listing")) return "linked by listing";
+  const how = signals.some((s) => s.endsWith("_person")) && !signals.some((s) => s.endsWith("_company"))
+    ? "matched on name"
+    : "matched on company";
+  return `${parts.join(" and ")} · ${how}`;
 }

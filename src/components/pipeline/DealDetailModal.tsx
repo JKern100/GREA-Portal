@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { officeBadgeStyle } from "@/lib/officeColor";
-import type { DealRecord, Office, Profile } from "@/lib/types";
+import { companyKey } from "@/lib/companies/companyKey";
+import { buildContactIndex, dealLacksParties, describeSignals, matchDealContacts } from "@/lib/deals/contactMatch";
+import type { CompanyNote, ContactRecord, DealRecord, Office, Profile } from "@/lib/types";
 import { useIsMobile } from "@/lib/useIsMobile";
 
 interface Props {
@@ -11,10 +13,14 @@ interface Props {
   offices: Office[];
   profiles: Profile[];
   profile: Profile;
+  /** Non-confidential contacts, for "Known contacts". */
+  contacts?: ContactRecord[];
+  /** Shared company notes, for the "View notes" link; null if not set up. */
+  notes?: CompanyNote[] | null;
   onClose: () => void;
 }
 
-export default function DealDetailModal({ dealId, offices, profiles, profile, onClose }: Props) {
+export default function DealDetailModal({ dealId, offices, profiles, profile, contacts = [], notes = null, onClose }: Props) {
   const isMobile = useIsMobile();
   const [deal, setDeal] = useState<DealRecord | null>(null);
   const [loading, setLoading] = useState(true);
@@ -25,6 +31,31 @@ export default function DealDetailModal({ dealId, offices, profiles, profile, on
   const [omError, setOmError] = useState<string | null>(null);
 
   const canEditOm = profile.role === "office_admin" || profile.role === "superadmin";
+
+  // ---- Known contacts: GREA contacts at this deal's seller or buyer ----
+  const contactIndex = useMemo(() => buildContactIndex(contacts), [contacts]);
+  const knownContacts = useMemo(() => {
+    if (!deal) return [];
+    return matchDealContacts(deal, contactIndex, {
+      officeId: profile.office_id,
+      isSuperadmin: profile.role === "superadmin"
+    });
+  }, [deal, contactIndex, profile.office_id, profile.role]);
+
+  // Notes on the seller / buyer companies, for a "View notes" link.
+  const partyNotes = useMemo(() => {
+    if (!deal || !notes) return [] as Array<{ name: string; count: number }>;
+    const out: Array<{ name: string; count: number }> = [];
+    const seen = new Set<string>();
+    for (const name of [deal.seller_name, deal.buyer_name]) {
+      const key = companyKey(name);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      const count = notes.filter((n) => n.company_key === key).length;
+      if (count > 0) out.push({ name: name as string, count });
+    }
+    return out;
+  }, [deal, notes]);
 
   async function saveOm(next: string | null) {
     if (!deal) return;
@@ -263,9 +294,79 @@ export default function DealDetailModal({ dealId, offices, profiles, profile, on
 
             {deal.notes && (
               <div style={{ padding: 10, background: "#fdf8ec", borderRadius: 6, fontSize: 13, marginBottom: 14 }}>
-                <strong>Notes:</strong> {deal.notes}
+                <strong>From the office&apos;s system:</strong> {deal.notes}
               </div>
             )}
+
+            <div style={{ marginBottom: 16 }}>
+              <h3 style={{ fontSize: 14, color: "var(--navy)", marginBottom: 8, display: "flex", justifyContent: "space-between" }}>
+                <span>Known contacts</span>
+                {knownContacts.length > 0 && (
+                  <span style={{ fontSize: 12, fontWeight: 400, color: "var(--gray-500)" }}>
+                    {knownContacts.length} across {new Set(knownContacts.map((k) => k.contact.office_id)).size} office
+                    {new Set(knownContacts.map((k) => k.contact.office_id)).size === 1 ? "" : "s"}
+                  </span>
+                )}
+              </h3>
+              {dealLacksParties(deal) ? (
+                <p style={{ fontSize: 12, color: "var(--gray-500)" }}>
+                  No seller or buyer loaded for this deal, so GREA&apos;s contacts there can&apos;t be shown.
+                </p>
+              ) : knownContacts.length === 0 ? (
+                <p style={{ fontSize: 12, color: "var(--gray-500)" }}>
+                  None of GREA&apos;s loaded contacts match this deal&apos;s seller or buyer.
+                </p>
+              ) : (
+                knownContacts.map(({ contact: c, signals }) => {
+                  const office = officeById[c.office_id];
+                  return (
+                    <div
+                      key={c.id}
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        gap: 10,
+                        padding: "8px 12px",
+                        border: "1px solid var(--gray-200)",
+                        borderRadius: 8,
+                        marginBottom: 6,
+                        background: "#fcfcfd"
+                      }}
+                    >
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: 13 }}>
+                          <strong style={{ color: "var(--navy)" }}>{c.contact_name}</strong>
+                          <span style={{ color: "var(--gray-600)" }}> · {c.account_name}</span>
+                        </div>
+                        <div style={{ fontSize: 11, color: "var(--gray-600)" }}>
+                          {c.broker_name_snapshot ? (
+                            <>
+                              Relationship held by <strong>{c.broker_name_snapshot}</strong> ·{" "}
+                            </>
+                          ) : null}
+                          {describeSignals(signals)}
+                        </div>
+                      </div>
+                      {office && (
+                        <span className={`office-badge ${office.code.toLowerCase()}`} style={officeBadgeStyle(office)}>
+                          {office.code}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+              {partyNotes.map((p) => (
+                <a
+                  key={p.name}
+                  href={`/contacts?q=${encodeURIComponent(p.name)}&group=company`}
+                  style={{ display: "inline-block", fontSize: 12, fontWeight: 600, color: "var(--navy)", marginTop: 6, marginRight: 14 }}
+                >
+                  View {p.name}&apos;s {p.count} note{p.count === 1 ? "" : "s"} →
+                </a>
+              ))}
+            </div>
 
             {specialists.length > 0 && (
               <div style={{ marginBottom: 16 }}>

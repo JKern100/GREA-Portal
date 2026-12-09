@@ -11,6 +11,33 @@ content.
 
 ---
 
+## 2026-12-09 (latest) — Company notes BUILT on branch `company-notes`
+
+Jeff chose to build before Tiffany's approval, on a branch, to demo it. Not
+merged; `main` and the live site are unchanged. Details and file list in the
+spec's "What was built" section.
+
+**Before Jeff can test on the Vercel preview:** apply migration 0026 in
+Supabase (adds an empty table; recorded as pending in MIGRATIONS.md). The
+preview shares the production database.
+
+**Advice given on sequencing:** show Tiffany the mockup and agree the price
+before demoing the working version, so "it's already built" doesn't weaken
+the price.
+
+Choices made in the build worth knowing:
+- Notes and links load on page load (all notes; all non-confidential deals
+  on Contacts, all non-confidential contacts on Pipeline), via `fetchAll`.
+  Fine at current volumes; revisit if notes reach many thousands.
+- Impersonating superadmins can read but not write notes.
+- Moving a note does not mark it "edited"; editing does.
+- The deal's imported Notes field is relabelled "From the office's system"
+  so it isn't confused with shared notes.
+- Jeff decided to keep Contacts search-first (no browse-all) for now, though
+  he may recommend browse-all to GREA later.
+- Removed the Nov 18 deal-notes groundwork (`dealKey.ts`, draft 0026 SQL);
+  superseded.
+
 ## 2026-12-09 (later) — Company-notes spec rewritten; work moves to a branch
 
 Jeff asked for the spec rewrite and the build, **on a branch, not `main`**,

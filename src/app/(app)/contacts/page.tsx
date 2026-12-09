@@ -1,16 +1,25 @@
 import ContactsView from "@/components/contacts/ContactsView";
-import { listContacts, listOffices, listProfiles, requireProfile } from "@/lib/data";
+import { listContacts, listDeals, listOffices, listProfiles, requireProfile } from "@/lib/data";
+import { loadCompanyNotes } from "@/lib/companies/notesServer";
 
-export default async function ContactsPage() {
-  const [profile, offices, contacts, profiles] = await Promise.all([
+export default async function ContactsPage({
+  searchParams
+}: {
+  searchParams?: { q?: string; group?: string };
+}) {
+  const [profile, offices, contacts, profiles, deals, notes] = await Promise.all([
     requireProfile(),
     listOffices(),
     listContacts(),
-    listProfiles()
+    listProfiles(),
+    listDeals(),
+    loadCompanyNotes()
   ]);
 
   // "Hide" toggle: hidden contacts never appear in the cross-office search.
   const visibleContacts = contacts.filter((c) => !c.is_confidential);
+  // Same rule for the deals a card links to.
+  const visibleDeals = deals.filter((d) => !d.is_confidential);
 
   return (
     <ContactsView
@@ -18,6 +27,10 @@ export default async function ContactsPage() {
       offices={offices}
       initialContacts={visibleContacts}
       profiles={profiles}
+      deals={visibleDeals}
+      initialNotes={notes}
+      initialQuery={typeof searchParams?.q === "string" ? searchParams.q : undefined}
+      initialGroupBy={searchParams?.group === "company" ? "company" : searchParams?.group === "contact" ? "contact" : undefined}
     />
   );
 }

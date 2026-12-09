@@ -43,6 +43,22 @@ const HELP_BY_PATH: Array<{ match: (p: string) => boolean; entry: HelpEntry }> =
             "Use 'Report' next to it to flag a data issue back to the owning office.",
             "If a contact is marked confidential by the owning office, you'll see a placeholder instead of the details."
           ]
+        },
+        {
+          heading: "Company notes",
+          bullets: [
+            "Open a card to see its Notes: a shared log of who at GREA has been in touch with that company, visible to every office.",
+            "Your name, office and the time are added automatically. 'Regarding' lets you name the person at the company.",
+            "Card headers show the note count and how long since the last one. Amber means no note for over 30 days.",
+            "'+ Company note' adds a note for a company no office has uploaded. 'With notes' shows only cards that have notes.",
+            "You can edit, move or delete your own notes. Use Move if a note went on the wrong company."
+          ]
+        },
+        {
+          heading: "In the pipeline",
+          bullets: [
+            "An open card lists pipeline deals, from any office, where this company or person is the seller or buyer. Click one to open it."
+          ]
         }
       ],
       tip: "Hidden ('Confidential') contacts only appear to people in the owning office and to superadmins."

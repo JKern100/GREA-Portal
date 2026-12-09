@@ -1,10 +1,18 @@
 "use client";
 
 import Fuse from "fuse.js";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import SubmitFeedbackModal from "@/components/feedback/SubmitFeedbackModal";
+import {
+  CompanyNotesPanel,
+  NewCompanyNoteModal,
+  NotesSummary,
+  PipelineLinks
+} from "@/components/contacts/CompanyNotes";
+import { companyKey } from "@/lib/companies/companyKey";
+import { buildDealIndex, matchCardDeals } from "@/lib/deals/contactMatch";
 import { officeBadgeStyle } from "@/lib/officeColor";
-import type { ContactRecord, Office, Profile } from "@/lib/types";
+import type { CompanyNote, ContactRecord, DealRecord, Office, Profile } from "@/lib/types";
 import { useIsAndroid, useIsIOS, useIsMobile } from "@/lib/useIsMobile";
 
 interface Props {
@@ -12,6 +20,13 @@ interface Props {
   offices: Office[];
   initialContacts: ContactRecord[];
   profiles: Profile[];
+  /** Non-confidential pipeline deals, for "In the pipeline" on each card. */
+  deals: DealRecord[];
+  /** Shared company notes; null when the notes table isn't set up yet. */
+  initialNotes: CompanyNote[] | null;
+  /** Run this search on load (used by links from a deal to its company). */
+  initialQuery?: string;
+  initialGroupBy?: GroupBy;
 }
 
 type SearchType = "all" | "contact" | "account";
@@ -24,6 +39,8 @@ interface OfficeGroupEntry {
   /** The contact person's name on this specific record. Same across all
    * entries of a Contact-mode group, but distinct per entry in Company mode. */
   contactName: string;
+  /** The company on this specific record (a group can hold name variants). */
+  accountName: string;
   brokerName: string;
   brokerPhone: string;
   brokerEmail: string | null;
@@ -46,6 +63,8 @@ interface Group {
   accountName: string;
   score: number;
   offices: OfficeGroupEntry[];
+  /** A company that exists only through notes: no office has loaded it. */
+  noteOnly?: boolean;
 }
 
 function escapeHtml(s: string) {
@@ -58,19 +77,84 @@ function cls(s: string) {
   return s.toLowerCase().replace(/\s+/g, "-");
 }
 
-export default function ContactsView({ profile, offices, initialContacts, profiles }: Props) {
+export default function ContactsView({
+  profile,
+  offices,
+  initialContacts,
+  profiles,
+  deals,
+  initialNotes,
+  initialQuery,
+  initialGroupBy
+}: Props) {
   const isMobile = useIsMobile();
   const isIOS = useIsIOS();
   const isAndroid = useIsAndroid();
   const [contacts] = useState<ContactRecord[]>(initialContacts);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery ?? "");
   const [searchType, setSearchType] = useState<SearchType>("all");
-  const [groupBy, setGroupBy] = useState<GroupBy>("contact");
+  const [groupBy, setGroupBy] = useState<GroupBy>(initialGroupBy ?? "contact");
+  const notesEnabled = initialNotes !== null;
+  const [notes, setNotes] = useState<CompanyNote[]>(initialNotes ?? []);
+  const [notesFilter, setNotesFilter] = useState(false);
+  const [showNewNote, setShowNewNote] = useState(false);
+  const [flash, setFlash] = useState<string | null>(null);
   const [lastQuery, setLastQuery] = useState("");
   const [groups, setGroups] = useState<Group[] | null>(null);
   const [tagFilters, setTagFilters] = useState<string[]>([]);
   const [sectorFilters, setSectorFilters] = useState<string[]>([]);
   const [sharingFilter, setSharingFilter] = useState<"all" | "shared">("all");
+
+  // ---- Company notes and pipeline links -------------------------------
+  const notesByKey = useMemo(() => {
+    const m = new Map<string, CompanyNote[]>();
+    for (const n of notes) {
+      const list = m.get(n.company_key);
+      if (list) list.push(n);
+      else m.set(n.company_key, [n]);
+    }
+    return m;
+  }, [notes]);
+
+  const dealIndex = useMemo(() => buildDealIndex(deals), [deals]);
+
+  /** Every company name a user might file or move a note under. */
+  const allCompanies = useMemo(() => {
+    const byKey = new Map<string, string>();
+    for (const c of contacts) {
+      const k = companyKey(c.account_name);
+      if (k && !byKey.has(k)) byKey.set(k, c.account_name);
+    }
+    for (const n of notes) if (!byKey.has(n.company_key)) byKey.set(n.company_key, n.company_name);
+    return [...byKey.values()].sort((a, b) => a.localeCompare(b));
+  }, [contacts, notes]);
+
+  function cardCompanyNames(g: Group): string[] {
+    return g.offices.length > 0 ? g.offices.map((o) => o.accountName) : [g.accountName];
+  }
+
+  function cardNotes(g: Group): CompanyNote[] {
+    const keys = new Set(cardCompanyNames(g).map((n) => companyKey(n)).filter(Boolean) as string[]);
+    const out: CompanyNote[] = [];
+    keys.forEach((k) => out.push(...(notesByKey.get(k) ?? [])));
+    return out;
+  }
+
+  function applyNoteChange(change: { upsert?: CompanyNote[]; removeIds?: string[] }) {
+    setNotes((prev) => {
+      let next = prev;
+      if (change.removeIds?.length) {
+        const drop = new Set(change.removeIds);
+        next = next.filter((n) => !drop.has(n.id));
+      }
+      if (change.upsert?.length) {
+        const byId = new Map(next.map((n) => [n.id, n]));
+        change.upsert.forEach((n) => byId.set(n.id, n));
+        next = [...byId.values()];
+      }
+      return next;
+    });
+  }
   const [expanded, setExpanded] = useState<Record<number, boolean>>({});
   // Report modal — opened in-place over the Contacts page so the user
   // doesn't lose their search/scroll position.
@@ -138,9 +222,9 @@ export default function ContactsView({ profile, offices, initialContacts, profil
 
   // `modeOverride` lets the Group-by toggle re-run the current query under the
   // new grouping without waiting for the async setGroupBy to settle.
-  function runSearch(modeOverride?: GroupBy) {
+  function runSearch(modeOverride?: GroupBy, queryOverride?: string, notesOverride?: CompanyNote[]) {
     const mode = modeOverride ?? groupBy;
-    const q = query.trim();
+    const q = (queryOverride ?? query).trim();
     if (!q) return;
     const fuse = searchType === "contact" ? fuseContact : searchType === "account" ? fuseAccount : fuseAll;
     const results = fuse.search(q);
@@ -155,6 +239,7 @@ export default function ContactsView({ profile, offices, initialContacts, profil
         officeId: item.office_id,
         contactId: item.id,
         contactName: item.contact_name,
+        accountName: item.account_name,
         brokerName: item.broker_name_snapshot || "",
         brokerPhone: item.broker_phone_snapshot || "",
         brokerEmail: (item.broker_id && brokerEmailById[item.broker_id]) || null,
@@ -210,6 +295,29 @@ export default function ContactsView({ profile, offices, initialContacts, profil
       }
     });
 
+    // Companies that exist only through notes (no office has loaded them)
+    // are searchable by company name too, so a note filed after a meeting
+    // can be found again.
+    if (notesEnabled && searchType !== "contact") {
+      const loadedKeys = new Set(contacts.map((c) => companyKey(c.account_name)).filter(Boolean) as string[]);
+      const noteCompanies = new Map<string, string>();
+      for (const n of notesOverride ?? notes) {
+        if (!loadedKeys.has(n.company_key) && !noteCompanies.has(n.company_key)) noteCompanies.set(n.company_key, n.company_name);
+      }
+      if (noteCompanies.size > 0) {
+        const noteFuse = new Fuse([...noteCompanies.values()].map((name) => ({ name })), {
+          keys: ["name"],
+          threshold: 0.35,
+          includeScore: true,
+          ignoreLocation: true,
+          minMatchCharLength: 2
+        });
+        noteFuse.search(q).forEach((r) =>
+          out.push({ contactName: "", accountName: r.item.name, score: r.score ?? 1, offices: [], noteOnly: true })
+        );
+      }
+    }
+
     out.sort((a, b) => a.score - b.score);
     // Within each group, strongest relationship first (spec S-10) — nulls
     // (not yet rated) sort last, ties keep their original office order.
@@ -219,6 +327,27 @@ export default function ContactsView({ profile, offices, initialContacts, profil
     setGroups(out);
     setLastQuery(q);
     setExpanded({});
+  }
+
+  // A link such as /contacts?q=Northgate&group=company runs its search on load.
+  const ranInitial = useRef(false);
+  useEffect(() => {
+    if (ranInitial.current || !initialQuery?.trim()) return;
+    ranInitial.current = true;
+    runSearch(initialGroupBy, initialQuery);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function onNewNoteAdded(note: CompanyNote) {
+    const next = [note, ...notes];
+    setNotes(next);
+    setShowNewNote(false);
+    setFlash(`Note added to ${note.company_name}.`);
+    // Show the company the note went to, grouped by company.
+    setQuery(note.company_name);
+    setSearchType("all");
+    setGroupBy("company");
+    runSearch("company", note.company_name, next);
   }
 
   function changeGroupBy(next: GroupBy) {
@@ -240,6 +369,7 @@ export default function ContactsView({ profile, offices, initialContacts, profil
     if (!groups) return null;
     return groups.filter((g) => {
       if (sharingFilter === "shared" && distinctOfficeCount(g) < 2) return false;
+      if (notesFilter && cardNotes(g).length === 0) return false;
       if (tagFilters.length > 0) {
         const m = g.offices.some((o) => o.tags.some((t) => tagFilters.includes(t)));
         if (!m) return false;
@@ -250,7 +380,8 @@ export default function ContactsView({ profile, offices, initialContacts, profil
       }
       return true;
     });
-  }, [groups, tagFilters, sectorFilters, sharingFilter]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [groups, tagFilters, sectorFilters, sharingFilter, notesFilter, notesByKey]);
 
   const availableTags = useMemo(() => {
     if (!groups) return [] as string[];
@@ -276,9 +407,27 @@ export default function ContactsView({ profile, offices, initialContacts, profil
   return (
     <>
       <section className="card" style={{ marginBottom: 20 }}>
-        <label className="form-label" style={{ fontSize: 14, marginBottom: 10 }}>
-          Search across all GREA offices
-        </label>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 10, flexWrap: "wrap" }}>
+          <label className="form-label" style={{ fontSize: 14, margin: 0 }}>
+            Search across all GREA offices
+          </label>
+          {notesEnabled && !profile._impersonatedBy && (
+            <button
+              type="button"
+              className="btn-outline"
+              style={{ padding: "6px 12px", fontSize: 13 }}
+              onClick={() => setShowNewNote(true)}
+              title="Add a shared note about a company, including one no office has uploaded"
+            >
+              + Company note
+            </button>
+          )}
+        </div>
+        {flash && (
+          <div style={{ padding: "8px 12px", borderRadius: 6, background: "#d1fae5", color: "#065f46", fontSize: 13, marginBottom: 10 }}>
+            {flash}
+          </div>
+        )}
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <input
             className="form-input"
@@ -390,6 +539,15 @@ export default function ContactsView({ profile, offices, initialContacts, profil
             >
               Shared only
             </button>
+            {notesEnabled && (
+              <button
+                className={`chip ${notesFilter ? "active" : ""}`}
+                onClick={() => setNotesFilter((v) => !v)}
+                title="Only companies or contacts that have shared notes"
+              >
+                With notes
+              </button>
+            )}
           </div>
 
           {availableSectors.length > 0 && (
@@ -473,12 +631,18 @@ export default function ContactsView({ profile, offices, initialContacts, profil
                     }}
                   >
                     <div>
-                      {groupBy === "company" ? (
+                      {groupBy === "company" || g.noteOnly ? (
                         <>
                           <div style={{ fontSize: 17, fontWeight: 700, color: "var(--navy)" }}>{g.accountName}</div>
                           <div style={{ fontSize: 14, color: "var(--gray-600)" }}>
-                            {g.offices.length} contact{g.offices.length === 1 ? "" : "s"}
-                            {multi && ` · ${officeCount} offices`}
+                            {g.noteOnly ? (
+                              "No contacts loaded · added from a note"
+                            ) : (
+                              <>
+                                {g.offices.length} contact{g.offices.length === 1 ? "" : "s"}
+                                {multi && ` · ${officeCount} offices`}
+                              </>
+                            )}
                           </div>
                         </>
                       ) : (
@@ -496,6 +660,7 @@ export default function ContactsView({ profile, offices, initialContacts, profil
                           ))}
                         </div>
                       )}
+                      {notesEnabled && <NotesSummary notes={cardNotes(g)} />}
                     </div>
                     <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
                       {headerOffices.map((o) => (
@@ -805,6 +970,28 @@ export default function ContactsView({ profile, offices, initialContacts, profil
                           })()}
                         </div>
                       ))}
+                      <PipelineLinks
+                        links={matchCardDeals(
+                          {
+                            companyNames: cardCompanyNames(g),
+                            contactNames: groupBy === "contact" ? [g.contactName] : [],
+                            listings: g.offices.map((o) => o.listing)
+                          },
+                          dealIndex
+                        )}
+                        officeById={officeById}
+                      />
+                      {notesEnabled && (
+                        <CompanyNotesPanel
+                          companyNames={cardCompanyNames(g)}
+                          notes={cardNotes(g)}
+                          regardingOptions={Array.from(new Set(g.offices.map((o) => o.contactName).filter(Boolean)))}
+                          allCompanies={allCompanies}
+                          profile={profile}
+                          officeById={officeById}
+                          onChange={applyNoteChange}
+                        />
+                      )}
                     </div>
                   )}
                 </div>
@@ -813,6 +1000,14 @@ export default function ContactsView({ profile, offices, initialContacts, profil
             </div>
           )}
         </>
+      )}
+
+      {showNewNote && (
+        <NewCompanyNoteModal
+          allCompanies={allCompanies}
+          onClose={() => setShowNewNote(false)}
+          onAdded={onNewNoteAdded}
+        />
       )}
 
       {reportFor && (

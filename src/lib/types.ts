@@ -178,6 +178,23 @@ export interface FeedbackComment {
   created_at: string;
 }
 
+/**
+ * A shared note on a company (docs/SPECS_COMPANY_NOTES_AND_DEAL_LINK.md).
+ * Belongs to a company key, network-wide — not to a contact, deal or office.
+ */
+export interface CompanyNote {
+  id: string;
+  company_key: string;
+  company_name: string;
+  body: string;
+  regarding_name: string | null;
+  author_id: string | null;
+  author_name: string;
+  author_office_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface LoginEvent {
   id: string;
   user_id: string;
