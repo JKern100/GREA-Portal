@@ -2,6 +2,13 @@
 
 *Status: **SPEC — not built, not yet approved.** Groundwork prepared 2026-11-18 (see "Prepared in advance" below) · Owner: Jeff*
 
+> **⚠ REQUIREMENT CHANGED 2026-12-09 — do not build Part A/B as written.**
+> A call with Cory Sams (who originated the request) showed the notes are
+> wanted on **contacts, and really on companies**, shared across offices, not
+> on pipeline deals. See PROJECT_LOG 2026-12-09. Part C (deal ↔ contact
+> association) still stands but is second priority. This spec needs a
+> rewrite around company notes before any build.
+
 > **Commercial context:** both features were logged as "future version" items
 > (`docs/WISHLIST.md` §1 and §3) and are outside the original build and outside
 > monthly support. They are being proposed to Tiffany as a separately priced

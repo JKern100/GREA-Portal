@@ -11,6 +11,40 @@ content.
 
 ---
 
+## 2026-12-09 — Call with Cory Sams: notes belong on companies, not deals
+
+Jeff spoke with Cory Sams (ATL broker; she, Vic and Ken Weller are the
+source of the request Tiffany relayed). What they actually want differs from
+the Nov 18 spec:
+
+- **Notes go on a contact, and "really" on the company**, not on a deal.
+  Use case: affordable-housing and student-housing teams target ~100
+  national/regional players and want a shared log of who met or sent what
+  to whom (e.g. after the AHF conference), so offices present as one team
+  and don't double-contact. Notes are 1–2 sentences, author + timestamp,
+  newest first; anything older than a couple of years is noise.
+- **Deal ↔ contact link** is wanted but explicitly secondary ("could just
+  write it in a note").
+- **@-mention a colleague + a feed of mentions** is a later wish.
+- Cory expects phasing and a small first step; "hardest thing right now is
+  getting anyone to cough up any money".
+
+Implications recorded so the next session doesn't build the wrong thing:
+- The deal-key design, `dealKey.ts` and draft 0026 were built for notes on
+  deals and are **not needed for v1**. `contactMatch.ts` (company matching)
+  and the local migration test harness remain useful.
+- Company notes are network-wide, not owned by one office, so they don't
+  depend on any office's upload and don't need the detach/re-attach
+  machinery. The matching problem becomes company-name variants instead.
+- On the call Jeff and Cory discussed matching people by **email**. The
+  portal currently stores no contact emails: they are stripped on import
+  under the name-and-company-only sharing policy
+  (`contacts.share_contact_details = false`). Email matching would need
+  that policy revisited (or a hashed, never-displayed email).
+- The $6,000 / $5,000 proposal was scoped to deal notes + contact
+  association; it needs re-scoping. Jeff owes Tiffany (cc Cory) a call
+  summary, a feasibility view and a mockup.
+
 ## 2026-11-18 (later) — Groundwork prepared while waiting on Tiffany
 
 Jeff is waiting for Tiffany's yes/no on the notes project and asked for
