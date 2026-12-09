@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup — Company notes and pipeline link</title>
+<style>
+  :root {
+    --navy: #1a2744; --navy-light: #243556; --gold: #c9a84c;
+    --gray-50: #f8f9fa; --gray-100: #f1f3f5; --gray-200: #e9ecef; --gray-300: #dee2e6;
+    --gray-400: #ced4da; --gray-500: #adb5bd; --gray-600: #868e96; --gray-700: #495057; --gray-800: #343a40;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--gray-50); color: var(--gray-800);
+         font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.45; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 24px 20px 60px; }
+  .banner { background: #fff8e1; border: 1px solid #f3e2b8; color: #7a5b00; border-radius: 8px;
+            padding: 10px 14px; font-size: 13px; margin-bottom: 22px; }
+  h2.sec { font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--gray-600); margin: 30px 0 10px; }
+  .card { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.07); margin-bottom: 12px; overflow: hidden; }
+  .head { padding: 18px 24px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .title { font-size: 17px; font-weight: 700; color: var(--navy); }
+  .sub { font-size: 14px; color: var(--gray-600); }
+  .badges { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+  .office { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; color: #fff; letter-spacing: .3px; }
+  .ATL { background: #b3261e; } .NYC { background: #2f2fb8; } .DTW { background: #5f6b7a; } .PHL { background: #b5527f; } .HOU { background: #0f766e; }
+  .sector { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: #e8f5e9; color: #2e7d32; }
+  .star { padding: 0 24px 10px; font-size: 12px; color: var(--gold); font-weight: 600; }
+  .touch { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--navy);
+           background: #eef2fb; border: 1px solid #d9e2f5; border-radius: 12px; padding: 2px 9px; margin-top: 6px; }
+  .touch.stale { color: #9a5b00; background: #fff4e0; border-color: #f5dfb5; }
+  .row { display: flex; gap: 10px; padding: 14px 24px; border-top: 1px solid var(--gray-100); align-items: center; }
+  .row .code { width: 44px; font-size: 11px; font-weight: 700; color: var(--gray-500); }
+  .lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--gray-400); margin-right: 4px; }
+  .name { font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 2px; }
+  .pill { font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 1px 7px; border-radius: 10px; background: var(--gray-100); color: var(--gray-700); }
+  .block { border-top: 1px solid var(--gray-100); padding: 16px 24px 18px; }
+  .block h3 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--gray-600);
+              display: flex; justify-content: space-between; align-items: center; }
+  .block h3 span.count { font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--gray-500); }
+  .deal { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; border: 1px solid var(--gray-200);
+          border-radius: 8px; margin-bottom: 6px; background: #fcfcfd; }
+  .deal b { color: var(--navy); }
+  .stage { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #e3f2fd; color: #1565c0; }
+  .role { font-size: 11px; color: var(--gray-600); }
+  .add { border: 1px solid var(--gray-300); border-radius: 10px; padding: 10px 12px; background: #fff; margin-bottom: 14px; }
+  .add textarea { width: 100%; border: 0; outline: 0; resize: none; font: inherit; color: var(--gray-800); height: 42px; }
+  .addbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 6px; }
+  .addbar select { font: inherit; font-size: 12px; padding: 4px 6px; border: 1px solid var(--gray-300); border-radius: 6px; color: var(--gray-700); background: #fff; }
+  .hint { font-size: 11px; color: var(--gray-500); }
+  .btn { background: var(--navy); color: #fff; border: 0; border-radius: 8px; padding: 7px 14px; font-weight: 600; font-size: 13px; }
+  .btn.out { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+  .note { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--gray-100); }
+  .note:first-of-type { border-top: 0; }
+  .av { width: 30px; height: 30px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 11px; font-weight: 700;
+        display: flex; align-items: center; justify-content: center; flex: none; }
+  .meta { font-size: 12px; color: var(--gray-600); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .meta b { color: var(--gray-800); font-size: 13px; }
+  .meta .office { font-size: 10px; padding: 1px 6px; }
+  .re { font-size: 11px; color: var(--navy); background: #eef2fb; border-radius: 10px; padding: 1px 8px; font-weight: 600; }
+  .body { margin-top: 3px; color: var(--gray-800); }
+  .acts { margin-left: auto; font-size: 11px; color: var(--gray-500); }
+  .acts a { color: var(--gray-600); margin-left: 8px; text-decoration: underline; }
+  .more { font-size: 12px; color: var(--navy); font-weight: 600; padding-top: 10px; border-top: 1px solid var(--gray-100); }
+  .older { font-size: 12px; color: var(--gray-500); padding-top: 8px; }
+  .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .chip { font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 16px; border: 1.5px solid var(--gray-300); color: var(--gray-700); background: #fff; }
+  .chip.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .empty { font-size: 12px; color: var(--gray-500); font-style: italic; }
+  .callout { font-size: 12px; color: var(--gray-600); margin: -4px 0 14px; }
+  .n { display: inline-flex; width: 18px; height: 18px; border-radius: 50%; background: var(--gold); color: #fff; font-size: 11px;
+       font-weight: 700; align-items: center; justify-content: center; margin-right: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner"><b>Mockup with sample data.</b> Not the live portal. Companies, people and notes here are invented to show the layout.</div>
+
+  <h2 class="sec">Contacts page, grouped by company</h2>
+  <div class="toolbar">
+    <span class="chip">All</span>
+    <span class="chip on">With notes</span>
+    <span class="chip">Affordable Housing</span>
+    <span style="flex:1"></span>
+    <button class="btn out">+ Company note</button>
+  </div>
+  <div class="callout"><span class="n">1</span>New filter and a button to add a note for a company nobody has loaded yet.</div>
+
+  <!-- Expanded company card -->
+  <div class="card">
+    <div class="head">
+      <div>
+        <div class="title">Northgate Housing Partners</div>
+        <div class="sub">3 contacts · 3 offices</div>
+        <div style="margin-top:4px"><span class="sector">Affordable Housing</span></div>
+        <div class="touch">💬 6 notes · last touch 6 days ago</div>
+      </div>
+      <div class="badges">
+        <span class="office ATL">ATL</span><span class="office DTW">DTW</span><span class="office PHL">PHL</span>
+        <span style="color:var(--gray-400);margin-left:4px">▲</span>
+      </div>
+    </div>
+    <div class="star">★ Cross-office company — present in 3 offices</div>
+    <div class="callout" style="padding:0 24px"><span class="n">2</span>The card header shows the note count and how long since anyone touched this company.</div>
+
+    <div class="row"><div class="code">ATL</div><div>
+      <div class="name">Bob Tanner</div>
+      <span class="lbl">GREA broker:</span><b>Dana Reyes</b> <span class="pill">Active</span></div></div>
+    <div class="row"><div class="code">DTW</div><div>
+      <div class="name">Mary Okafor</div>
+      <span class="lbl">GREA broker:</span><b>Chris Lowell</b> <span class="pill">Prospect</span></div></div>
+    <div class="row"><div class="code">PHL</div><div>
+      <div class="name">Mary Okafor</div>
+      <span class="lbl">GREA broker:</span><b>Sam Whitaker</b></div></div>
+
+    <div class="block">
+      <h3>In the pipeline <span class="count">2 deals</span></h3>
+      <div class="deal"><div><b>Section 8 Portfolio — 212 units</b><div class="role">Northgate is the <b>buyer</b> · matched on company</div></div>
+        <div class="badges"><span class="office PHL">PHL</span><span class="stage">Contract</span></div></div>
+      <div class="deal"><div><b>Riverbend Commons</b><div class="role">Northgate is the <b>seller</b> · matched on company</div></div>
+        <div class="badges"><span class="office DTW">DTW</span><span class="stage">Listing</span></div></div>
+      <div class="callout" style="margin:8px 0 0"><span class="n">3</span>Deals from any office where this company is the seller or buyer. Nothing to enter; it comes from the uploads.</div>
+    </div>
+
+    <div class="block">
+      <h3>Notes <span class="count">6 · visible to all offices</span></h3>
+      <div class="add">
+        <textarea placeholder="Add a note: who you spoke to, what you sent, what's next…"></textarea>
+        <div class="addbar">
+          <div><span class="hint">Regarding (optional)</span>
+            <select><option>— no one in particular —</option><option>Bob Tanner</option><option>Mary Okafor</option><option>Someone else…</option></select></div>
+          <div><span class="hint" style="margin-right:10px">0 / 1,000</span><button class="btn">Add note</button></div>
+        </div>
+      </div>
+      <div class="callout"><span class="n">4</span>Your name, office and the time are added automatically. "Regarding" is optional.</div>
+
+      <div class="note"><div class="av">DR</div><div style="flex:1">
+        <div class="meta"><b>Dana Reyes</b><span class="office ATL">ATL</span><span>Dec 3, 2026</span><span class="re">re: Bob Tanner</span>
+          <span class="acts"><a>Edit</a><a>Delete</a></span></div>
+        <div class="body">Sent our regions and coverage list after the conference. They now have a contact for each office. Follow up in two weeks.</div></div></div>
+
+      <div class="note"><div class="av">SW</div><div style="flex:1">
+        <div class="meta"><b>Sam Whitaker</b><span class="office PHL">PHL</span><span>Dec 1, 2026</span><span class="re">re: Mary Okafor</span></div>
+        <div class="body">Mary asked to see the Philadelphia Section 8 deal. Sent the OM today.</div></div></div>
+
+      <div class="note"><div class="av">CL</div><div style="flex:1">
+        <div class="meta"><b>Chris Lowell</b><span class="office DTW">DTW</span><span>Nov 24, 2026</span><span style="color:var(--gray-500)">· edited</span></div>
+        <div class="body">Whole team met them at the conference. Looking for a national partner; target markets are the Midwest and Southeast.</div></div></div>
+
+      <div class="more">Show all 6 notes</div>
+      <div class="older">▸ 1 older note (more than two years old)</div>
+      <div class="callout" style="margin:10px 0 0"><span class="n">5</span>Newest first. You can edit or delete only your own notes. Old notes fold away.</div>
+    </div>
+  </div>
+
+  <!-- Collapsed cards -->
+  <div class="card">
+    <div class="head">
+      <div><div class="title">Summit Student Living</div><div class="sub">2 contacts · 2 offices</div>
+        <div class="touch stale">💬 2 notes · last touch 47 days ago</div></div>
+      <div class="badges"><span class="office NYC">NYC</span><span class="office ATL">ATL</span><span style="color:var(--gray-400);margin-left:4px">▼</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="head">
+      <div><div class="title">Harbor Ridge Capital</div><div class="sub">No contacts loaded · added from a note</div>
+        <div class="touch">💬 1 note · last touch today</div></div>
+      <div class="badges"><span style="color:var(--gray-400)">▼</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="head">
+      <div><div class="title">Elm Street Holdings</div><div class="sub">1 contact</div>
+        <div class="empty" style="margin-top:6px">No notes yet</div></div>
+      <div class="badges"><span class="office HOU">HOU</span><span style="color:var(--gray-400);margin-left:4px">▼</span></div>
+    </div>
+  </div>
+
+  <h2 class="sec">Pipeline — inside a deal</h2>
+  <div class="card">
+    <div class="head">
+      <div><div class="title">Riverbend Commons</div><div class="sub">1450 River Rd, Detroit, MI · Multifamily · $18.4M</div></div>
+      <div class="badges"><span class="office DTW">DTW</span><span class="stage">Listing</span></div>
+    </div>
+    <div class="row" style="align-items:flex-start"><div style="flex:1"><span class="lbl">Seller</span><div><b>Northgate Housing Partners</b></div></div>
+      <div style="flex:1"><span class="lbl">Buyer</span><div><b>—</b></div></div></div>
+    <div class="block">
+      <h3>Known contacts <span class="count">3 across 3 offices</span></h3>
+      <div class="deal"><div><b>Bob Tanner</b> · Northgate Housing Partners<div class="role">Relationship held by <b>Dana Reyes</b> · seller, matched on company</div></div>
+        <div class="badges"><span class="office ATL">ATL</span></div></div>
+      <div class="deal"><div><b>Mary Okafor</b> · Northgate Housing Partners<div class="role">Relationship held by <b>Chris Lowell</b> · seller, matched on company</div></div>
+        <div class="badges"><span class="office DTW">DTW</span></div></div>
+      <div class="deal"><div><b>Mary Okafor</b> · Northgate Housing Partners<div class="role">Relationship held by <b>Sam Whitaker</b> · seller, matched on company</div></div>
+        <div class="badges"><span class="office PHL">PHL</span></div></div>
+      <div class="more">View Northgate's 6 notes →</div>
+      <div class="callout" style="margin:10px 0 0"><span class="n">6</span>On a deal, the people GREA already knows at the seller or buyer, and which broker holds each relationship.</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

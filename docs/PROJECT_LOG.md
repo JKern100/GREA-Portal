@@ -11,6 +11,28 @@ content.
 
 ---
 
+## 2026-12-09 (later) — Company-notes spec rewritten; work moves to a branch
+
+Jeff asked for the spec rewrite and the build, **on a branch, not `main`**,
+so he can test on Vercel's preview site first. Branch: `company-notes`. This
+is his explicit exception to the push-to-main rule, for this work only.
+
+- New spec: `docs/SPECS_COMPANY_NOTES_AND_DEAL_LINK.md`. Old deal-notes spec
+  marked superseded.
+- Mockup for Jeff/Cory: `docs/mockups/company-notes.html` (+ `.png`).
+- Decisions: notes attach to a network-wide company key (legal suffixes and
+  a leading "the" ignored; no guess-merging); optional "regarding" person;
+  author + time automatic; all offices read; writes via server routes;
+  superadmin "Move notes" instead of an alias list in v1; a note can be added
+  for a company nobody has loaded.
+- Jeff decided the contact ↔ listing link ships in the same release even if
+  few deals carry Seller/Buyer; he will make sure one real pair exists for
+  the demo.
+- Staging branch setup is deferred: this work doesn't touch uploads.
+- Status at time of writing: spec + mockup only, awaiting Jeff's reaction to
+  the mockup before the screens are built. Tiffany's go-ahead on the
+  re-scoped price is still outstanding.
+
 ## 2026-12-09 — Call with Cory Sams: notes belong on companies, not deals
 
 Jeff spoke with Cory Sams (ATL broker; she, Vic and Ken Weller are the
