@@ -388,11 +388,10 @@ export default function ContactsView({
     setNotes(next);
     setShowNewNote(false);
     setFlash(`Note added to ${note.company_name}.`);
-    // Show the company the note went to, grouped by company.
-    setQuery(note.company_name);
+    // Open the company the note went to, by its exact key, so the result
+    // doesn't depend on the current search type or on fuzzy matching.
     setSearchType("all");
-    setGroupBy("company");
-    runSearch("company", note.company_name, next);
+    showCompany(note.company_key, note.company_name);
   }
 
   function changeGroupBy(next: GroupBy) {
@@ -1019,7 +1018,7 @@ export default function ContactsView({
                         links={matchCardDeals(
                           {
                             companyNames: cardCompanyNames(g),
-                            contactNames: groupBy === "contact" ? [g.contactName] : [],
+                            contactNames: g.offices.map((o) => o.contactName),
                             listings: g.offices.map((o) => o.listing)
                           },
                           dealIndex
