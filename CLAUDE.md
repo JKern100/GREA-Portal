@@ -75,7 +75,11 @@ short: link to commits/files rather than repeating their content in full.
 - `docs/SPECS_IMPORT_MAPPER.md` — spec for the column-mapping import wizard
   (Phase A superadmin-only under Utilities). Read the commercial note at the
   top before expanding its scope.
-- `docs/SPECS_DEAL_NOTES_AND_CONTACT_LINK.md` — spec for notes on deals, the
+- `docs/SPECS_COMPANY_NOTES_AND_DEAL_LINK.md` — **current** spec: shared notes
+  on companies plus the contact ↔ listing link. Being built on branch
+  `company-notes` at Jeff's explicit request (an exception to the push-to-main
+  rule, for this work only). Mockup in `docs/mockups/company-notes.html`.
+- `docs/SPECS_DEAL_NOTES_AND_CONTACT_LINK.md` (SUPERSEDED) — spec for notes on deals, the
   stable deal key that lets notes survive uploads, and deal↔contact
   association. Not built; needs Jeff's go-ahead (separately priced project).
 - `docs/STAGING_SETUP.md` — prepared checklist for a staging site (`main`)

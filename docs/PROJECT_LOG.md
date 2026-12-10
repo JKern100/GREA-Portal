@@ -28,6 +28,54 @@ merges); revisit if parallel sessions or auto-merge arrive. Confirmed from
 Shulwise that its branch naming is `main` (staging) + `production` (live).
 
 First PR through the flow: `company-notes`.
+## 2026-12-09 (latest) — Company notes BUILT on branch `company-notes`
+
+Jeff chose to build before Tiffany's approval, on a branch, to demo it. Not
+merged; `main` and the live site are unchanged. Details and file list in the
+spec's "What was built" section.
+
+**Before Jeff can test on the Vercel preview:** apply migration 0026 in
+Supabase (adds an empty table; recorded as pending in MIGRATIONS.md). The
+preview shares the production database.
+
+**Advice given on sequencing:** show Tiffany the mockup and agree the price
+before demoing the working version, so "it's already built" doesn't weaken
+the price.
+
+Choices made in the build worth knowing:
+- Notes and links load on page load (all notes; all non-confidential deals
+  on Contacts, all non-confidential contacts on Pipeline), via `fetchAll`.
+  Fine at current volumes; revisit if notes reach many thousands.
+- Impersonating superadmins can read but not write notes.
+- Moving a note does not mark it "edited"; editing does.
+- The deal's imported Notes field is relabelled "From the office's system"
+  so it isn't confused with shared notes.
+- Jeff decided to keep Contacts search-first (no browse-all) for now, though
+  he may recommend browse-all to GREA later.
+- Removed the Nov 18 deal-notes groundwork (`dealKey.ts`, draft 0026 SQL);
+  superseded.
+
+## 2026-12-09 (later) — Company-notes spec rewritten; work moves to a branch
+
+Jeff asked for the spec rewrite and the build, **on a branch, not `main`**,
+so he can test on Vercel's preview site first. Branch: `company-notes`. This
+is his explicit exception to the push-to-main rule, for this work only.
+
+- New spec: `docs/SPECS_COMPANY_NOTES_AND_DEAL_LINK.md`. Old deal-notes spec
+  marked superseded.
+- Mockup for Jeff/Cory: `docs/mockups/company-notes.html` (+ `.png`).
+- Decisions: notes attach to a network-wide company key (legal suffixes and
+  a leading "the" ignored; no guess-merging); optional "regarding" person;
+  author + time automatic; all offices read; writes via server routes;
+  superadmin "Move notes" instead of an alias list in v1; a note can be added
+  for a company nobody has loaded.
+- Jeff decided the contact ↔ listing link ships in the same release even if
+  few deals carry Seller/Buyer; he will make sure one real pair exists for
+  the demo.
+- Staging branch setup is deferred: this work doesn't touch uploads.
+- Status at time of writing: spec + mockup only, awaiting Jeff's reaction to
+  the mockup before the screens are built. Tiffany's go-ahead on the
+  re-scoped price is still outstanding.
 
 ## 2026-12-09 — Call with Cory Sams: notes belong on companies, not deals
 

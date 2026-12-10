@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import SubmitFeedbackModal from "@/components/feedback/SubmitFeedbackModal";
-import type { DealRecord, DealStage, Office, Profile } from "@/lib/types";
+import type { CompanyNote, ContactRecord, DealRecord, DealStage, Office, Profile } from "@/lib/types";
 import { DEAL_STAGES } from "@/lib/types";
 import { officeBadgeStyle } from "@/lib/officeColor";
 import { useIsMobile } from "@/lib/useIsMobile";
@@ -13,6 +13,12 @@ interface Props {
   offices: Office[];
   initialDeals: DealRecord[];
   profiles: Profile[];
+  /** Non-confidential contacts, for "Known contacts" on a deal. */
+  contacts: ContactRecord[];
+  /** Shared company notes; null when the notes table isn't set up yet. */
+  notes: CompanyNote[] | null;
+  /** Open this deal on load (links from a company card). */
+  initialDealId?: string | null;
 }
 
 type SortField = "deal_name" | "seller_name" | "office" | "stage" | "deal_value" | "assigned_broker_name";
@@ -24,7 +30,15 @@ function formatValue(v: number | null) {
   return `$${v.toLocaleString()}`;
 }
 
-export default function PipelineView({ profile, offices, initialDeals, profiles }: Props) {
+export default function PipelineView({
+  profile,
+  offices,
+  initialDeals,
+  profiles,
+  contacts,
+  notes,
+  initialDealId
+}: Props) {
   const isMobile = useIsMobile();
   const [deals] = useState<DealRecord[]>(initialDeals);
   const [stageFilter, setStageFilter] = useState<string>("");
@@ -32,7 +46,7 @@ export default function PipelineView({ profile, offices, initialDeals, profiles 
   const [search, setSearch] = useState("");
   const [sortField, setSortField] = useState<SortField>("stage");
   const [sortAsc, setSortAsc] = useState(true);
-  const [detailId, setDetailId] = useState<string | null>(null);
+  const [detailId, setDetailId] = useState<string | null>(initialDealId ?? null);
   const [reportFor, setReportFor] = useState<{ dealId: string; title: string } | null>(null);
 
   const officeById = useMemo(() => {
@@ -338,6 +352,8 @@ export default function PipelineView({ profile, offices, initialDeals, profiles 
           offices={offices}
           profiles={profiles}
           profile={profile}
+          contacts={contacts}
+          notes={notes}
           onClose={() => setDetailId(null)}
         />
       )}
