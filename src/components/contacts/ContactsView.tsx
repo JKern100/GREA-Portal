@@ -27,6 +27,8 @@ interface Props {
   /** Run this search on load (used by links from a deal to its company). */
   initialQuery?: string;
   initialGroupBy?: GroupBy;
+  /** Open one company by its exact company key (links from a deal's notes). */
+  initialCompany?: { key: string; name: string };
 }
 
 type SearchType = "all" | "contact" | "account";
@@ -85,7 +87,8 @@ export default function ContactsView({
   deals,
   initialNotes,
   initialQuery,
-  initialGroupBy
+  initialGroupBy,
+  initialCompany
 }: Props) {
   const isMobile = useIsMobile();
   const isIOS = useIsIOS();
@@ -329,12 +332,54 @@ export default function ContactsView({
     setExpanded({});
   }
 
-  // A link such as /contacts?q=Northgate&group=company runs its search on load.
+  /**
+   * Show exactly one company, found by company key rather than by fuzzy
+   * search, so "ABC Corporation" on a deal opens the card filed as "ABC".
+   * Every contact whose company has that key is on the card; if none is
+   * loaded, the card is the note-only company. Opened expanded.
+   */
+  function showCompany(key: string, displayName: string) {
+    const officeCodeById: Record<string, string> = {};
+    offices.forEach((o) => (officeCodeById[o.id] = o.code));
+    const matching = contacts.filter((c) => companyKey(c.account_name) === key);
+    const entries: OfficeGroupEntry[] = matching.map((item) => ({
+      office: officeCodeById[item.office_id] ?? "—",
+      officeId: item.office_id,
+      contactId: item.id,
+      contactName: item.contact_name,
+      accountName: item.account_name,
+      brokerName: item.broker_name_snapshot || "",
+      brokerPhone: item.broker_phone_snapshot || "",
+      brokerEmail: (item.broker_id && brokerEmailById[item.broker_id]) || null,
+      contactPhone: item.contact_phone,
+      contactEmail: item.contact_email,
+      relationshipStatus: item.relationship_status,
+      relationshipStrength: item.relationship_strength,
+      lastContactDate: item.last_contact_date,
+      listing: item.listing,
+      note: item.note,
+      tags: item.tags || [],
+      sectors: item.sectors || [],
+      dateAdded: item.date_added
+    }));
+    entries.sort((a, b) => (b.relationshipStrength ?? 0) - (a.relationshipStrength ?? 0));
+    const noteName = notes.find((n) => n.company_key === key)?.company_name;
+    const title = matching[0]?.account_name ?? noteName ?? displayName;
+    setGroupBy("company");
+    setQuery(title);
+    setGroups([{ contactName: "", accountName: title, score: 0, offices: entries, noteOnly: entries.length === 0 }]);
+    setLastQuery(title);
+    setExpanded({ 0: true });
+  }
+
+  // A link such as /contacts?q=Northgate&group=company runs its search on
+  // load; /contacts?company=<key> opens that one company.
   const ranInitial = useRef(false);
   useEffect(() => {
-    if (ranInitial.current || !initialQuery?.trim()) return;
+    if (ranInitial.current) return;
     ranInitial.current = true;
-    runSearch(initialGroupBy, initialQuery);
+    if (initialCompany?.key) showCompany(initialCompany.key, initialCompany.name);
+    else if (initialQuery?.trim()) runSearch(initialGroupBy, initialQuery);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

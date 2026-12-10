@@ -5,7 +5,7 @@ import { loadCompanyNotes } from "@/lib/companies/notesServer";
 export default async function ContactsPage({
   searchParams
 }: {
-  searchParams?: { q?: string; group?: string };
+  searchParams?: { q?: string; group?: string; company?: string; name?: string };
 }) {
   const [profile, offices, contacts, profiles, deals, notes] = await Promise.all([
     requireProfile(),
@@ -31,6 +31,11 @@ export default async function ContactsPage({
       initialNotes={notes}
       initialQuery={typeof searchParams?.q === "string" ? searchParams.q : undefined}
       initialGroupBy={searchParams?.group === "company" ? "company" : searchParams?.group === "contact" ? "contact" : undefined}
+      initialCompany={
+        typeof searchParams?.company === "string" && searchParams.company
+          ? { key: searchParams.company, name: typeof searchParams.name === "string" ? searchParams.name : searchParams.company }
+          : undefined
+      }
     />
   );
 }

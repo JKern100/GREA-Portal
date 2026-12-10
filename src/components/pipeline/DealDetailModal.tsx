@@ -44,15 +44,15 @@ export default function DealDetailModal({ dealId, offices, profiles, profile, co
 
   // Notes on the seller / buyer companies, for a "View notes" link.
   const partyNotes = useMemo(() => {
-    if (!deal || !notes) return [] as Array<{ name: string; count: number }>;
-    const out: Array<{ name: string; count: number }> = [];
+    if (!deal || !notes) return [] as Array<{ name: string; key: string; count: number }>;
+    const out: Array<{ name: string; key: string; count: number }> = [];
     const seen = new Set<string>();
     for (const name of [deal.seller_name, deal.buyer_name]) {
       const key = companyKey(name);
       if (!key || seen.has(key)) continue;
       seen.add(key);
       const count = notes.filter((n) => n.company_key === key).length;
-      if (count > 0) out.push({ name: name as string, count });
+      if (count > 0) out.push({ name: name as string, key, count });
     }
     return out;
   }, [deal, notes]);
@@ -308,7 +308,7 @@ export default function DealDetailModal({ dealId, offices, profiles, profile, co
                   </span>
                 )}
               </h3>
-              {dealLacksParties(deal) ? (
+              {knownContacts.length === 0 && dealLacksParties(deal) ? (
                 <p style={{ fontSize: 12, color: "var(--gray-500)" }}>
                   No seller or buyer loaded for this deal, so GREA&apos;s contacts there can&apos;t be shown.
                 </p>
@@ -360,7 +360,7 @@ export default function DealDetailModal({ dealId, offices, profiles, profile, co
               {partyNotes.map((p) => (
                 <a
                   key={p.name}
-                  href={`/contacts?q=${encodeURIComponent(p.name)}&group=company`}
+                  href={`/contacts?company=${encodeURIComponent(p.key)}&name=${encodeURIComponent(p.name)}`}
                   style={{ display: "inline-block", fontSize: 12, fontWeight: 600, color: "var(--navy)", marginTop: 6, marginRight: 14 }}
                 >
                   View {p.name}&apos;s {p.count} note{p.count === 1 ? "" : "s"} →
