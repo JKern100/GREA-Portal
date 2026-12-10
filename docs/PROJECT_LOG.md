@@ -11,6 +11,24 @@ content.
 
 ---
 
+## 2026-12-10 — Codex reviews every code change before release
+
+Jeff asked for the same pre-release Codex audit he uses on Shulwise. Read it
+from the `shulwisenew` repo (no briefing needed): Codex Connector reviews
+every PR; Claude waits for a review of the current head, fixes P1s,
+fixes/answers P2s, re-requests with `@codex review`, two-round cap, 30-min
+timeout fallback; docs-only exempt; a 527-line `review-gate` required check
+enforces it there.
+
+Done here: Jeff confirmed the ChatGPT Codex Connector has access to all his
+repos and turned on Automatic review + Auto security review for GREA-Portal.
+`CLAUDE.md` Git workflow rewritten to branch → PR → Codex review → Jeff
+merges. The review-gate check was **not** copied (single session, manual
+merges); revisit if parallel sessions or auto-merge arrive. Confirmed from
+Shulwise that its branch naming is `main` (staging) + `production` (live).
+
+First PR through the flow: `company-notes`.
+
 ## 2026-12-09 — Call with Cory Sams: notes belong on companies, not deals
 
 Jeff spoke with Cory Sams (ATL broker; she, Vic and Ken Weller are the

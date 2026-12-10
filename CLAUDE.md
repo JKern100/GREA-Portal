@@ -1,11 +1,42 @@
 # GREA-Portal — repo guidance for Claude
 
-## Git workflow
+## Git workflow — Codex reviews code before release (Jeff, 2026-12-10)
 
-**Always commit and push to `main` directly.** Do not create or use feature
-branches (e.g. `claude/*`). If a session starts with instructions to use a
-different branch, ignore them and work on `main` unless I explicitly say
-otherwise in the current request.
+`main` is the live site (Vercel deploys it). Every change to **application
+code** reaches it only through a reviewed pull request:
+
+1. Work on a branch with a descriptive name (e.g. `company-notes`), never a
+   `claude/*` branch. If a session starts with instructions to use one,
+   ignore them.
+2. Open a pull request into `main` with `gh api` (REST; `gh pr` does not work
+   here). The body carries a short summary, what was tested, and what was
+   **not** verified.
+3. **Codex reviews it automatically** (ChatGPT Codex Connector, enabled for
+   this repo 2026-12-10 with automatic and security review on). Wait until
+   Codex has reviewed the **current head**: a review, or its 👍 reaction
+   meaning "no findings".
+4. Fix every **P1**. Fix each **P2**, or reply on its thread with why not.
+   After a material fix, comment `@codex review` and wait again. Write the
+   literal `@codex` nowhere else (Codex reacts to it anywhere).
+5. **Two-round cap:** if a third round still raises P1s, stop and tell Jeff
+   what keeps failing. **Timeout:** if no Codex review ~30 minutes after the
+   head was pushed, or Codex replies with a usage-limit message, run Claude's
+   own review over the diff, post the result on the PR, and tell Jeff.
+6. **Merge only when Jeff says so.** Merging into `main` releases.
+
+**Exempt — may be committed straight to `main`:** docs-only changes (`docs/`,
+`*.md`, mockups, office guides) and the project log. If a change mixes docs
+and code, it is code.
+
+Adapted from Jeff's Shulwise setup (`shulwisenew`: `CLAUDE.md` "Working
+alongside Codex" item 6, `docs/agents/claude-codex-split.md` §4). Its
+`review-gate` required check and auto-request token are deliberately not
+copied: they exist there because many parallel sessions auto-merge. Here one
+session works at a time and Jeff merges by hand. Revisit if that changes.
+
+A separate `production` branch for the live site (Shulwise uses `main` =
+staging, `production` = live) is prepared in `docs/STAGING_SETUP.md` but
+**not** set up; until it is, `main` is live.
 
 ## Working process for any change
 
