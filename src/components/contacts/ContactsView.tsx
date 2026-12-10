@@ -1027,6 +1027,14 @@ export default function ContactsView({
                       />
                       {notesEnabled && (
                         <CompanyNotesPanel
+                          // Keyed by the card's company identity, not its list
+                          // position: if a filter removes this card, React must
+                          // not hand its unsent draft to the next company.
+                          key={`${g.noteOnly ? "n" : "c"}|${g.contactName}|${Array.from(
+                            new Set(cardCompanyNames(g).map((n) => companyKey(n) ?? ""))
+                          )
+                            .sort()
+                            .join(",")}`}
                           companyNames={cardCompanyNames(g)}
                           notes={cardNotes(g)}
                           regardingOptions={Array.from(new Set(g.offices.map((o) => o.contactName).filter(Boolean)))}
