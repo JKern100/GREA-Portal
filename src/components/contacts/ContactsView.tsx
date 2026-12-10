@@ -365,6 +365,12 @@ export default function ContactsView({
     entries.sort((a, b) => (b.relationshipStrength ?? 0) - (a.relationshipStrength ?? 0));
     const noteName = notes.find((n) => n.company_key === key)?.company_name;
     const title = matching[0]?.account_name ?? noteName ?? displayName;
+    // Opening one company explicitly must not be hidden by filters left over
+    // from an earlier search ("Shared only", sector, tag, "With notes").
+    setSharingFilter("all");
+    setTagFilters([]);
+    setSectorFilters([]);
+    setNotesFilter(false);
     setGroupBy("company");
     setQuery(title);
     setGroups([{ contactName: "", accountName: title, score: 0, offices: entries, noteOnly: entries.length === 0 }]);
