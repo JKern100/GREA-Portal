@@ -11,6 +11,31 @@ content.
 
 ---
 
+
+## 2026-12-16 — Tiffany approved the direction; client spec written; branding rule
+
+Tiffany replied to the company-notes email (Dec 15): "This looks great." She
+did not answer the four confirm questions one by one, and **no price has been
+agreed** for this work. She added that teams keep asking for "clients tied to
+properties" — likely the contact ↔ pipeline link, possibly manual linking;
+asked Cory in the spec's open question.
+
+Jeff chose to send a spec rather than another confirmation email. Wrote a
+client-facing spec, `docs/client/2026-12-company-notes-spec.html` (PDF built
+from it), which states the four decisions as "proceeding unless we hear
+otherwise by Fri Dec 18", promises delivery within a week of approval, and
+holds tagging + company merge for later. It reflects the planned changes not
+yet built on the branch: one company per card (strict grouping), no Company
+dropdown in the note box, Regarding limited to that company's people.
+
+**New standing rule:** brand everything we produce with the GREA Portal
+lockup. Assets and how-to in `docs/brand/`; `scripts/build_branded_doc.py`
+builds a PDF. Recorded in CLAUDE.md.
+
+Still open on PR #1 (`company-notes`): Codex passed it (5 rounds, 6 P2s
+fixed). Pending: strict grouping + clearer note fields (agreed in principle,
+not built), Jeff's testing, the price, Tiffany's final word.
+
 ## 2026-12-10 — Codex reviews every code change before release
 
 Jeff asked for the same pre-release Codex audit he uses on Shulwise. Read it

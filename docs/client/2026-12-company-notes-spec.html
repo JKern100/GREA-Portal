@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GREA Portal: Company Notes and Pipeline Link</title>
+<!--
+  Client-facing specification for Tiffany Wright (cc Cory Sams).
+  Branded per docs/brand/README.md. Build the PDF with:
+    scripts/build_branded_doc.py docs/client/2026-12-company-notes-spec.html <out.pdf>
+  Internal build spec: docs/SPECS_COMPANY_NOTES_AND_DEAL_LINK.md
+-->
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+
+<div class="brand-band">
+  <img src="../brand/grea-logo-white.svg" alt="GREA">
+  <div class="lockup">
+    <div class="product">GREA Portal</div>
+    <div class="tagline">Cross-Office Collaboration Tool</div>
+  </div>
+  <div class="doc-kind">Specification</div>
+</div>
+<div class="gold-rule"></div>
+
+<div class="page">
+
+<h1>Company Notes and Pipeline Link</h1>
+<p class="subtitle">A shared record of who at GREA is in touch with each company, and which deals they're part of</p>
+
+<div class="meta">
+  <span><b>Prepared for</b> Tiffany Wright</span>
+  <span><b>Copy</b> Cory Sams</span>
+  <span><b>Prepared by</b> Jeff Kern</span>
+  <span><b>Date</b> December 16, 2026</span>
+  <span><b>Version</b> 1</span>
+</div>
+
+<h2>Why</h2>
+<p>The affordable housing and student housing teams each plan to stay in touch
+with their top companies every month, with someone from the team reaching each
+one regularly. After a conference or a pitch, several people from different
+offices may have met the same company. Today the record of who met whom, what
+was sent and what comes next lives in email threads, which makes it easy to
+double-contact a company or lose track of a follow-up.</p>
+<p>This adds two things to the portal: a <strong>shared notes log on every
+company</strong>, and a <strong>link between contacts and pipeline deals</strong>.
+Together they let offices present as one team.</p>
+
+<h2>1. Company notes</h2>
+
+<h3>What a note contains</h3>
+<table>
+  <tr><th style="width:24%">Part</th><th>Details</th></tr>
+  <tr><td><strong>The note</strong></td><td>Plain text, typically one or two sentences. Up to 1,000 characters.</td></tr>
+  <tr><td><strong>Who wrote it</strong></td><td>The writer's name and office, added automatically from their login.</td></tr>
+  <tr><td><strong>When</strong></td><td>Added automatically. Shown as the date, with the exact time on hover. Marked "edited" if changed later.</td></tr>
+  <tr><td><strong>Regarding</strong></td><td>Optional. The person at the company the note is about, picked from that company's contacts or typed in.</td></tr>
+</table>
+
+<h3>Where notes appear</h3>
+<ul>
+  <li><strong>On every company in the Contacts page.</strong> Opening a company shows
+  its notes, newest first, with a box to add one. The latest five show by default,
+  with "Show all" for the rest. Notes older than two years fold away under a
+  single line.</li>
+  <li><strong>On the company's heading,</strong> even before it's opened: how many notes
+  it has and how long since the last one, for example "6 notes · last touch 6 days
+  ago". This turns amber after 30 days without a note, so it's easy to spot
+  companies nobody has contacted lately.</li>
+  <li><strong>A "With notes" filter</strong> narrows a search to companies that have notes.</li>
+  <li><strong>A "+ Company note" button</strong> adds a note for a company no office has
+  uploaded yet, for example someone met at a conference. That company then appears
+  with "No contacts loaded".</li>
+</ul>
+
+<h3>How notes stay attached to the right company</h3>
+<ul>
+  <li><strong>One company per card.</strong> Company names are matched consistently,
+  ignoring capitalisation, punctuation, "Inc.", "LLC" and a leading "The". So
+  "The Michaels Organization, LLC" and "Michaels Organization" are the same company.
+  Different companies that share a word, such as "Michaels Development" and
+  "DEL Development", stay separate.</li>
+  <li><strong>Notes survive the monthly uploads.</strong> Notes are stored separately from
+  the contact lists and linked to the company by name. When an office replaces its
+  contacts, the notes reappear on the same company. If a company stops appearing in
+  every office's upload, its notes are kept.</li>
+  <li><strong>If a company's name changes,</strong> for example "Michaels" becomes
+  "Michaels Organization", the notes stay under the old name until someone moves them.
+  Any writer can move their own note to the correct company, and a superadmin can move
+  all of a company's notes at once.</li>
+</ul>
+
+<h3>Who can do what</h3>
+<table>
+  <tr><th style="width:52%">Action</th><th>Who</th></tr>
+  <tr><td>Read notes</td><td>Everyone signed in, in every office</td></tr>
+  <tr><td>Add a note</td><td>Everyone signed in, brokers included</td></tr>
+  <tr><td>Edit or delete a note</td><td>The person who wrote it</td></tr>
+  <tr><td>Move a note to another company</td><td>The person who wrote it, or a superadmin</td></tr>
+  <tr><td>Delete any note, or move all of a company's notes</td><td>Superadmin</td></tr>
+</table>
+<p>The writer's name, office and date can't be altered by anyone, so the log can be
+trusted. A superadmin viewing the portal as someone else can read notes but not add
+them, so no note is ever signed with the wrong name.</p>
+
+<div class="figure">
+  <img src="company-notes-mockup-1a-company.png" alt="Mockup: a company on the Contacts page">
+  <div class="caption">Mockup 1a: a company on the Contacts page, with its note count, last touch and linked deals. Sample data, not real companies or people.</div>
+</div>
+
+<div class="figure">
+  <img src="company-notes-mockup-1b-notes.png" alt="Mockup: the notes on a company">
+  <div class="caption">Mockup 1b: the same company's notes, newest first, and other companies below it. Sample data.</div>
+</div>
+
+<h2>2. Contact and pipeline link</h2>
+<p>The portal connects contacts and pipeline deals automatically, in both directions.
+Nothing extra needs to be entered.</p>
+<ul>
+  <li><strong>On a company:</strong> an "In the pipeline" list shows every deal, from any
+  office, where that company is the seller or buyer, with the office and stage.
+  Clicking one opens the deal.</li>
+  <li><strong>On a deal:</strong> a "Known contacts" list shows the GREA contacts at the
+  seller or buyer company, which office each sits in, and which broker holds the
+  relationship. A link leads to that company's notes.</li>
+</ul>
+<p>Matching uses the company name, under the same rules as notes, and the person's
+name where a seller or buyer is an individual. A contact's Listing field also links it
+to a deal of the same name or address.</p>
+
+<div class="callout navy">
+  <strong class="label">What this relies on</strong>
+  The link can only appear where offices include <strong>Seller</strong> and
+  <strong>Buyer</strong> in their pipeline uploads. Both columns already exist in the
+  upload template, and many offices leave them blank today. A deal without either says
+  so plainly, and the upload preview tells an office when none of its deals have them.
+</div>
+
+<div class="figure">
+  <img src="company-notes-mockup-2-deal.png" alt="Mockup: known contacts on a deal">
+  <div class="caption">Mockup 2: inside a deal, the GREA contacts at the seller. Sample data.</div>
+</div>
+
+<div style="break-inside: avoid;">
+<h2>3. Decisions</h2>
+<p>These are the choices this specification is built on. <strong>Unless we hear
+otherwise by Friday, December 18,</strong> development will proceed on this basis.</p>
+
+<div class="callout">
+  <div class="decision"><div class="n">1</div><div><strong>Notes belong to companies,</strong> not to individual deals or people.</div></div>
+  <div class="decision"><div class="n">2</div><div><strong>Notes are visible to all offices,</strong> including on a company where one office has hidden its own contact. The hidden contact stays hidden; the notes about the company do not.</div></div>
+  <div class="decision"><div class="n">3</div><div><strong>Everyone signed in can add notes,</strong> brokers included, not only office admins.</div></div>
+  <div class="decision"><div class="n">4</div><div><strong>Two ideas are held for a later phase:</strong> tagging a colleague in a note with a feed of your mentions, and an admin tool to merge companies that appear under different names.</div></div>
+</div>
+</div>
+
+<h2>4. Open question</h2>
+<p><strong>"Clients tied to properties."</strong> This came up again on a collaboration
+call. The link in section 2 ties clients to properties automatically, through the
+Seller and Buyer on each deal. If the teams also want to tie a client to a property
+by hand, for example a prospective buyer who isn't on the deal, that would be an
+addition. Cory, could you confirm which the teams mean?</p>
+
+<h2>5. Not included in this release</h2>
+<ul>
+  <li>Tagging colleagues in notes, mentions and alerts (later phase, decision 4).</li>
+  <li>Merging companies that appear under different names (later phase, decision 4).</li>
+  <li>Notes on individual deals or individual people.</li>
+  <li>Attachments, formatting, email notifications and an edit history on notes.</li>
+  <li>Storing contact emails. The current guideline of sharing name and company only is unchanged.</li>
+</ul>
+
+<h2>6. What offices need to do</h2>
+<p><strong>Nothing, to use notes.</strong> Uploads work exactly as today.</p>
+<p><strong>For the pipeline link,</strong> offices are encouraged to fill in Seller and Buyer
+on their pipeline uploads. The more they do, the more connections the portal can show.</p>
+
+<h2>7. Delivery</h2>
+<ul>
+  <li><strong>Timing:</strong> within one week of approval.</li>
+  <li><strong>Review:</strong> every change is independently code-reviewed before release.</li>
+  <li><strong>Release:</strong> tested on a private preview first, then released to everyone.</li>
+  <li><strong>Rollout:</strong> a short note to office admins, and the in-app Help updated to cover notes and the pipeline link.</li>
+</ul>
+
+
+</div>
+</body>
+</html>
