@@ -47,6 +47,7 @@ in place except **0014**, which was never applied (harmless — see below).
 | 0023 | owner_gmail_superadmin | ⚠️ Unverified | Data-only change |
 | 0024 | contact_relationship_strength | ✅ Applied | Jeff ran it 2026-08-11; verified 2026-08-28 |
 | 0025 | api_keys | ✅ Applied | **Jeff ran it 2026-08-28**; `api_keys` present and `contacts.share_contact_details` seeded |
+| 0026 | company_notes | ⏳ **Not applied** — on branch `company-notes` only. Additive (new empty table). Must be applied before notes work on the preview or live site. Rehearsed locally 2026-12-09 |
 
 ---
 

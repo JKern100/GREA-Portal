@@ -2,7 +2,7 @@
 
 *Status: **SPEC — not built, not yet approved.** Groundwork prepared 2026-11-18 (see "Prepared in advance" below) · Owner: Jeff*
 
-> **⚠ REQUIREMENT CHANGED 2026-12-09 — do not build Part A/B as written.**
+> **⚠ SUPERSEDED 2026-12-09 by `SPECS_COMPANY_NOTES_AND_DEAL_LINK.md`. Do not build Part A/B as written.**
 > A call with Cory Sams (who originated the request) showed the notes are
 > wanted on **contacts, and really on companies**, shared across offices, not
 > on pipeline deals. See PROJECT_LOG 2026-12-09. Part C (deal ↔ contact

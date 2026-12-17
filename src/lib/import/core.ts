@@ -13,6 +13,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import * as contactsSchema from "@/lib/contacts/import-schema";
 import * as dealsSchema from "@/lib/deals/import-schema";
+import { matchable } from "@/lib/companies/companyKey";
 
 export type ImportEntity = "contacts" | "deals";
 export type ImportMode = "replace" | "add_on";
@@ -235,6 +236,21 @@ export async function runImport(input: ImportCoreInput): Promise<ImportCoreResul
       `${unmatchedBrokerEmails.size} broker email(s) aren't registered users yet (${list}${more}). Those ${noun}s were imported unassigned, showing the Broker Name from the file. Re-import after inviting the broker to link them.`
     );
   }
+  // The contact <-> pipeline link only works where a deal names its seller or
+  // buyer. Say so when a whole pipeline file carries neither, so the office
+  // knows why no links appear. Informational only: nothing is rejected.
+  // Placeholders ("N/A", "TBD", "Individual") count as blank, matching how the
+  // link itself treats them (src/lib/deals/contactMatch.ts).
+  if (
+    entity === "deals" &&
+    validInserts.length > 0 &&
+    validInserts.every((d) => !matchable(d.seller_name as string | null) && !matchable(d.buyer_name as string | null))
+  ) {
+    warnings.push(
+      "None of these deals has a Seller or Buyer filled in, so the portal can't link them to GREA's contacts at those companies. Add Seller and Buyer to your pipeline file to show those links."
+    );
+  }
+
   if (stripped.contact_phone || stripped.contact_email) {
     const parts: string[] = [];
     if (stripped.contact_phone) parts.push(`${stripped.contact_phone} phone number(s)`);
