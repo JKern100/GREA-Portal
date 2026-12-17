@@ -115,6 +115,24 @@ const sectionHead: React.CSSProperties = {
   fontWeight: 700
 };
 
+/** A form field's label, shown above its box so the two read as one field. */
+const fieldLabel: React.CSSProperties = {
+  fontSize: 11,
+  fontWeight: 600,
+  color: "var(--gray-600)"
+};
+
+/** A bordered control, so each field is visibly a box you can click. */
+const fieldBox: React.CSSProperties = {
+  fontSize: 13,
+  padding: "5px 8px",
+  border: "1px solid var(--gray-300)",
+  borderRadius: 6,
+  background: "white",
+  color: "var(--gray-800)",
+  minWidth: 190
+};
+
 const rowBox: React.CSSProperties = {
   display: "flex",
   justifyContent: "space-between",
@@ -227,7 +245,6 @@ export function CompanyNotesPanel({
   const [draft, setDraft] = useState("");
   const [regarding, setRegarding] = useState("");
   const [regardingOther, setRegardingOther] = useState("");
-  const [target, setTarget] = useState<string>(companies[0]?.key ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
@@ -255,7 +272,10 @@ export function CompanyNotesPanel({
     );
   }
 
-  const targetName = companies.find((c) => c.key === target)?.name ?? companies[0].name;
+  // A card is exactly one company (Contacts groups by company key), so a new
+  // note always goes to it. There is deliberately no company choice here:
+  // opening the company's card IS choosing the company.
+  const targetName = companies[0].name;
   const regardingValue = regarding === "__other" ? regardingOther.trim() : regarding;
 
   async function add() {
@@ -499,7 +519,7 @@ export function CompanyNotesPanel({
         <span>
           Notes{" "}
           <span style={{ fontWeight: 600, textTransform: "none", letterSpacing: 0, color: "var(--gray-500)" }}>
-            on {companies.length > 1 ? `${companies[0].name} (+${companies.length - 1} name variant${companies.length > 2 ? "s" : ""})` : companies[0].name}
+            on {companies[0].name}
           </span>
         </span>
         <span style={{ fontWeight: 600, textTransform: "none", letterSpacing: 0, color: "var(--gray-500)" }}>
@@ -521,24 +541,12 @@ export function CompanyNotesPanel({
             rows={2}
             style={{ width: "100%", border: 0, outline: 0, resize: "vertical", font: "inherit", fontSize: 14, color: "var(--gray-800)" }}
           />
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", marginTop: 6 }}>
-            <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", fontSize: 12, color: "var(--gray-500)" }}>
-              {companies.length > 1 && (
-                <label style={{ display: "flex", gap: 4, alignItems: "center" }}>
-                  Company
-                  <select value={target} onChange={(e) => setTarget(e.target.value)} style={{ fontSize: 12, padding: "3px 6px" }}>
-                    {companies.map((c) => (
-                      <option key={c.key} value={c.key}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-              <label style={{ display: "flex", gap: 4, alignItems: "center" }}>
-                Regarding (optional)
-                <select value={regarding} onChange={(e) => setRegarding(e.target.value)} style={{ fontSize: 12, padding: "3px 6px" }}>
-                  <option value="">— no one in particular —</option>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 10, flexWrap: "wrap", marginTop: 8 }}>
+            <div style={{ display: "flex", gap: 12, alignItems: "flex-end", flexWrap: "wrap" }}>
+              <label style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+                <span style={fieldLabel}>Regarding (optional)</span>
+                <select value={regarding} onChange={(e) => setRegarding(e.target.value)} style={fieldBox}>
+                  <option value="">No one in particular</option>
                   {regardingOptions.map((r) => (
                     <option key={r} value={r}>
                       {r}
@@ -548,14 +556,16 @@ export function CompanyNotesPanel({
                 </select>
               </label>
               {regarding === "__other" && (
-                <input
-                  className="form-input"
-                  value={regardingOther}
-                  maxLength={120}
-                  onChange={(e) => setRegardingOther(e.target.value)}
-                  placeholder="Their name"
-                  style={{ padding: "3px 8px", fontSize: 12, width: 150 }}
-                />
+                <label style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+                  <span style={fieldLabel}>Their name</span>
+                  <input
+                    value={regardingOther}
+                    maxLength={120}
+                    onChange={(e) => setRegardingOther(e.target.value)}
+                    placeholder="Name at the company"
+                    style={{ ...fieldBox, width: 180 }}
+                  />
+                </label>
               )}
             </div>
             <div style={{ display: "flex", gap: 10, alignItems: "center" }}>

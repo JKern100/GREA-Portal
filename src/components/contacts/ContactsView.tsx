@@ -9,7 +9,7 @@ import {
   NotesSummary,
   PipelineLinks
 } from "@/components/contacts/CompanyNotes";
-import { companyKey } from "@/lib/companies/companyKey";
+import { companyGroupKey, companyKey } from "@/lib/companies/companyKey";
 import { buildDealIndex, matchCardDeals } from "@/lib/deals/contactMatch";
 import { officeBadgeStyle } from "@/lib/officeColor";
 import type { CompanyNote, ContactRecord, DealRecord, Office, Profile } from "@/lib/types";
@@ -261,25 +261,31 @@ export default function ContactsView({
       let merged = false;
       for (const g of out) {
         if (mode === "company") {
-          // Group by company (account name) alone. A company legitimately has
-          // many contacts, possibly several in the same office — so, unlike
-          // Contact mode, we do NOT dedupe by office here.
-          const acctFuse = new Fuse([{ n: g.accountName }], { keys: ["n"], threshold, ignoreLocation: true });
-          if (acctFuse.search(item.account_name).length > 0) {
+          // Group by company alone. A company legitimately has many contacts,
+          // possibly several in the same office, so unlike Contact mode we do
+          // NOT dedupe by office here.
+          //
+          // Exact company key, not fuzzy matching: one card must be exactly one
+          // company, because its notes, note count and linked deals all hang
+          // off that company. Fuzzy matching put "MCZ Development" and
+          // "DEL Development" on the "Michaels Development" card. Search stays
+          // fuzzy, so variants are still found, just as separate cards.
+          if (companyGroupKey(g.accountName) === companyGroupKey(item.account_name)) {
             g.offices.push(entry);
             if ((r.score ?? 1) < g.score) g.score = r.score ?? 1;
             merged = true;
             break;
           }
         } else {
-          // Contact mode: same person = same contact name AND account name.
-          // One entry per office (dedupe) so a person shows once per office.
+          // Contact mode: same person = similar contact name AND the same
+          // company (exact company key, as above, so a person card is never
+          // split across two companies). One entry per office (dedupe) so a
+          // person shows once per office.
           if (g.offices.some((o) => o.officeId === item.office_id)) continue;
           const nameFuse = new Fuse([{ n: g.contactName }], { keys: ["n"], threshold, ignoreLocation: true });
-          const acctFuse = new Fuse([{ n: g.accountName }], { keys: ["n"], threshold, ignoreLocation: true });
           if (
             nameFuse.search(item.contact_name).length > 0 &&
-            acctFuse.search(item.account_name).length > 0
+            companyGroupKey(g.accountName) === companyGroupKey(item.account_name)
           ) {
             g.offices.push(entry);
             if ((r.score ?? 1) < g.score) g.score = r.score ?? 1;

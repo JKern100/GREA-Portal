@@ -103,6 +103,38 @@ check("matchable: exact normalised form, placeholders rejected", () => {
   eq(ck.matchable("Al"), null, "too short");
 });
 
+console.log("\ncompanyGroupKey (Contacts page cards)");
+
+check("the case Jeff hit: Michaels, MCZ and DEL Development are three cards", () => {
+  const keys = ["Michaels Development", "MCZ Development", "DEL Development"].map(ck.companyGroupKey);
+  eq(new Set(keys).size, 3, "distinct cards");
+});
+
+check("other companies sharing a common word stay apart", () => {
+  for (const [a, b] of [
+    ["Michaels Development", "Related Development"],
+    ["Exact Capital", "Rialto Capital"],
+    ["Brookfield Properties", "Hudson Properties"]
+  ]) {
+    if (ck.companyGroupKey(a) === ck.companyGroupKey(b)) throw new Error(`${a} merged with ${b}`);
+  }
+});
+
+check("legal-suffix and punctuation variants still share one card", () => {
+  const keys = ["Michaels Development", "Michaels Development, LLC", "THE MICHAELS DEVELOPMENT INC."].map(ck.companyGroupKey);
+  eq(new Set(keys).size, 1, "one card");
+});
+
+check("a card's key is the same key notes are filed under", () => {
+  eq(ck.companyGroupKey("Northgate Housing Partners LLC"), ck.companyKey("Northgate Housing Partners"), "keys");
+});
+
+check("placeholders group by their literal text, never with a real company", () => {
+  eq(ck.companyGroupKey("Individual"), ck.companyGroupKey("individual"), "Individual together");
+  if (ck.companyGroupKey("Individual") === ck.companyGroupKey("Individual Holdings")) throw new Error("merged with a real company");
+  if (!ck.companyGroupKey("Individual").startsWith("raw:")) throw new Error("placeholder should not get a company key");
+});
+
 // ---------------------------------------------------------------------------
 console.log("\ndeal -> contacts");
 

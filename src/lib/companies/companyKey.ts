@@ -105,3 +105,16 @@ export function companyKey(name: string | null | undefined): string | null {
   if (key.length < MIN_LENGTH || PLACEHOLDERS.has(key)) return null;
   return key;
 }
+
+/**
+ * Key used to put contacts on the same company card on the Contacts page.
+ *
+ * The same rule as notes (`companyKey`), so one card is exactly one company
+ * and its notes, count and linked deals all belong to it. Values that are not
+ * real companies ("Individual", blanks) still group by their literal text, so
+ * a search for "Individual" keeps showing those contacts together, but they
+ * never share a key with a real company and cannot carry notes.
+ */
+export function companyGroupKey(name: string | null | undefined): string {
+  return companyKey(name) ?? `raw:${normKeyPart(name)}`;
+}

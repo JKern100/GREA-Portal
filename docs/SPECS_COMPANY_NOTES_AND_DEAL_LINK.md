@@ -181,6 +181,21 @@ contacts.
 
 ---
 
+## Changes after Jeff's testing (2026-12-17)
+
+Built on the branch to match the client spec (`docs/client/2026-12-company-notes-spec.html`):
+
+- **One company per card.** Contacts grouping (both Company and Contact modes)
+  now compares companies with `companyGroupKey` (= `companyKey`, or the literal
+  text for placeholders) instead of fuzzy matching. Fuzzy grouping had put
+  "MCZ Development" and "DEL Development" on the "Michaels Development" card.
+  Search itself stays fuzzy; variants show as separate cards.
+- **No Company dropdown** in the note box: the card is the company. "Regarding"
+  therefore lists only that company's people.
+- **Clearer fields:** "Regarding" has its label above a bordered box.
+- **Upload warning:** the import core warns when no deal in a pipeline file has
+  a usable Seller or Buyer (manual upload, mapper and API all show it).
+
 ## Not in this release
 
 - **Phase 2:** tag a colleague (`@name`) and a feed of your mentions.
