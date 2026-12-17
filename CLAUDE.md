@@ -38,6 +38,15 @@ A separate `production` branch for the live site (Shulwise uses `main` =
 staging, `production` = live) is prepared in `docs/STAGING_SETUP.md` but
 **not** set up; until it is, `main` is live.
 
+## Branding (Jeff, 2026-12-16)
+
+**Brand everything we produce** — specs, guides, one-pagers, PDFs, email
+attachments — with the GREA Portal lockup (navy band, white GREA logo,
+"GREA Portal", "Cross-Office Collaboration Tool"). Assets, palette, writing
+rules and the build command are in `docs/brand/README.md`; build PDFs with
+`scripts/build_branded_doc.py`. Client-facing documents live in
+`docs/client/`.
+
 ## Working process for any change
 
 For any change you make, follow this process: **plan carefully, then execute,

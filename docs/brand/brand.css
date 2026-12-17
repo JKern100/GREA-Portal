@@ -1,0 +1,51 @@
+/* GREA Portal document styles. See docs/brand/README.md. */
+@page { size: Letter; margin: 14mm 0 16mm 0; }
+/* The brand band sits flush with the top of the first page only. */
+@page :first { margin-top: 0; }
+:root {
+  --navy: #1a2744; --navy-light: #243556; --gold: #c9a84c;
+  --gray-50: #f8f9fa; --gray-100: #f1f3f5; --gray-200: #e9ecef; --gray-300: #dee2e6;
+  --gray-500: #adb5bd; --gray-600: #868e96; --gray-700: #495057; --gray-800: #343a40;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--gray-800); font-size: 10.5pt; line-height: 1.5; background: white;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.brand-band {
+  background: var(--navy); color: white; padding: 22px 48px;
+  display: flex; align-items: center; gap: 16px;
+}
+.brand-band img { height: 30px; width: auto; display: block; }
+.brand-band .lockup { border-left: 1px solid rgba(255,255,255,0.25); padding-left: 16px; }
+.brand-band .product { font-size: 14pt; font-weight: 700; letter-spacing: 0.5px; }
+.brand-band .tagline { font-size: 7.5pt; color: #ced4da; text-transform: uppercase; letter-spacing: 1.4px; margin-top: 1px; }
+.brand-band .doc-kind { margin-left: auto; text-align: right; font-size: 8pt; color: #ced4da; text-transform: uppercase; letter-spacing: 1px; }
+.gold-rule { height: 4px; background: var(--gold); }
+.page { padding: 26px 48px 0; }
+h1 { font-size: 21pt; color: var(--navy); margin: 0 0 4px; line-height: 1.2; }
+.subtitle { font-size: 11pt; color: var(--gray-600); margin: 0 0 14px; }
+.meta { display: flex; gap: 22px; flex-wrap: wrap; font-size: 8.5pt; color: var(--gray-600); padding: 10px 0 14px; border-bottom: 1px solid var(--gray-200); margin-bottom: 6px; }
+.meta b { color: var(--gray-800); font-weight: 600; }
+h2 { font-size: 13pt; color: var(--navy); margin: 22px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--gray-200); break-after: avoid; }
+h3 { font-size: 11pt; color: var(--navy); margin: 14px 0 6px; break-after: avoid; }
+p { margin: 6px 0; }
+ul, ol { margin: 6px 0; padding-left: 20px; }
+li { margin: 3px 0; }
+table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 9.5pt; break-inside: avoid; }
+th, td { border: 1px solid var(--gray-200); padding: 6px 9px; text-align: left; vertical-align: top; }
+th { background: var(--navy); color: white; font-size: 8.5pt; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+tr:nth-child(even) td { background: var(--gray-50); }
+.callout { background: #fdf8ec; border-left: 4px solid var(--gold); padding: 10px 14px; margin: 12px 0; break-inside: avoid; }
+.callout.navy { background: #eef2fb; border-left-color: var(--navy); }
+.callout strong.label { display: block; color: var(--navy); margin-bottom: 4px; }
+.figure { margin: 12px 0 18px; break-inside: avoid; text-align: center; }
+.figure img { max-width: 100%; max-height: 205mm; width: auto; border: 1px solid var(--gray-200); border-radius: 8px; }
+.figure .caption { font-size: 8.5pt; color: var(--gray-600); margin-top: 6px; }
+.page-break { break-before: page; }
+.decision { display: flex; gap: 12px; padding: 9px 0; border-top: 1px solid var(--gray-200); break-inside: avoid; }
+.decision:first-of-type { border-top: 0; }
+.decision .n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--navy); color: white; font-weight: 700; font-size: 9.5pt; display: flex; align-items: center; justify-content: center; }
+.footer-note { margin-top: 26px; padding-top: 10px; border-top: 1px solid var(--gray-200); font-size: 8pt; color: var(--gray-600); }
